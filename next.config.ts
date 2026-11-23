@@ -3,6 +3,8 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Imagen de producción autocontenida para ECS/Fargate (server.js + node_modules mínimos).
+  output: "standalone",
   // Cache Components se habilitará cuando exista una estrategia de caché por dominio.
   // Ver docs/adr/0002-cache-components-off.md
   reactCompiler: true,

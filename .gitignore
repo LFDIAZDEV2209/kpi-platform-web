@@ -1,6 +1,9 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ============================================================
+# kpi-platform-web — .gitignore
+# Regla: el remoto solo lleva código, lockfile, config no sensible y docs.
+# ============================================================
 
-# dependencies
+# ---- Dependencias ----
 /node_modules
 /.pnp
 .pnp.*
@@ -10,41 +13,57 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# ---- Next.js ----
 /.next/
 /out/
-
-# production
 /build
+/dist
+/.turbo/
+next-env.d.ts
 
-# misc
-.DS_Store
+# ---- Tests / cobertura ----
+/coverage
+/playwright-report
+/test-results
+/blob-report
+/.vitest
+*.lcov
+
+# ---- TypeScript ----
+*.tsbuildinfo
+
+# ---- Variables de entorno / secretos ----
+.env
+.env.*
+!.env.example
 *.pem
+*.key
 
-# debug
+# ---- Vercel / despliegue ----
+.vercel
+
+# ---- Herramientas de agentes (local) ----
+.codegraph/
+.claude/settings.local.json
+.claude/*.local.json
+
+# ---- AWS / IaC ----
+cdk.out/
+.cdk.staging/
+.aws-sam/
+samconfig.local.toml
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# ---- IDE / SO / logs ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-
-# tests
-/playwright-report
-/test-results
-/.vitest
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# CodeGraph index (local)
-.codegraph/
