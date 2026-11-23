@@ -50,10 +50,11 @@ describe("navegación de administración", () => {
     expect(items.map((item) => item.label)).toEqual(["Usuarios"]);
   });
 
-  it("con * muestra Usuarios, Importar y Correos", () => {
+  it("con * muestra Usuarios, Solicitudes, Importar y Correos", () => {
     const items = adminNavFor(adminCapabilities({ permissions: ["*"] }));
     expect(items.map((item) => item.label)).toEqual([
       "Usuarios",
+      "Solicitudes",
       "Importar",
       "Correos",
     ]);

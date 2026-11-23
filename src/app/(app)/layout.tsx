@@ -15,6 +15,7 @@ import { SIDEBAR_COOKIE } from "@/lib/ui-preferences";
 import { UserMenu } from "@/components/layout/user-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SessionActivityProvider } from "@/features/session/session-activity-provider";
+import { countPendingAccessRequests } from "@/lib/admin/api";
 import { adminCapabilities } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
 
@@ -31,6 +32,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const capabilities = adminCapabilities(session);
   const initialCollapsed =
     cookieStore.get(SIDEBAR_COOKIE)?.value === "collapsed";
+  // Badge de solicitudes pendientes: solo con permiso para revisarlas (tolerante a fallos del API).
+  const pendingAccessRequests = capabilities.canWriteUsers
+    ? await countPendingAccessRequests()
+    : 0;
+  const badges = { "/admin/access-requests": pendingAccessRequests };
   const user: ShellUser = {
     name: session.name,
     email: session.email,
@@ -48,11 +54,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             Saltar al contenido
           </a>
 
-          <Sidebar capabilities={capabilities} user={user} />
+          <Sidebar capabilities={capabilities} badges={badges} user={user} />
 
           <ShellContent>
             <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/85 px-3 backdrop-blur-xl sm:gap-3 sm:px-6 lg:h-18 lg:px-10 supports-[backdrop-filter]:bg-card/70">
-              <MobileNav capabilities={capabilities} user={user} />
+              <MobileNav
+                capabilities={capabilities}
+                badges={badges}
+                user={user}
+              />
               <div className="min-w-0 flex-1">
                 <PageTitle />
               </div>

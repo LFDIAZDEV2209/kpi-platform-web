@@ -4,6 +4,7 @@ import type {
 } from "@/features/admin/schemas";
 import { bffRequest, type BffResult } from "@/lib/bff/browser";
 import {
+  approvedAccessRequestSchema,
   bulkAcceptedSchema,
   bulkBatchSchema,
   createdUserSchema,
@@ -144,6 +145,35 @@ export function getBulkBatch(
       method: "GET",
       schema: bulkBatchSchema,
       signal: options.signal,
+      ...withRetry,
+    },
+  );
+}
+
+/* Solicitudes de acceso */
+
+export function approveAccessRequest(
+  id: string,
+  roles: string[] | undefined,
+): Promise<BffResult<{ userId: string }>> {
+  return bffRequest(
+    `/api/admin/access-requests/${encodeURIComponent(id)}/approve`,
+    {
+      json: roles && roles.length > 0 ? { roles } : {},
+      schema: approvedAccessRequestSchema,
+      ...withRetry,
+    },
+  );
+}
+
+export function rejectAccessRequest(
+  id: string,
+  reason: string | undefined,
+): Promise<BffResult<undefined>> {
+  return bffRequest(
+    `/api/admin/access-requests/${encodeURIComponent(id)}/reject`,
+    {
+      json: reason ? { reason } : {},
       ...withRetry,
     },
   );

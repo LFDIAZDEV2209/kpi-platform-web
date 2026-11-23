@@ -117,6 +117,9 @@ interpolarlos en la URL del API.
 | `/api/admin/users/[id]/activate` | POST | `users.write` | `POST /users/{id}/activate` | `204` |
 | `/api/admin/users/[id]/deactivate` | POST | `users.write` | `POST /users/{id}/deactivate` | `204` · `409 last_administrator` |
 | `/api/admin/users/[id]/roles` | PUT | `users.write` | `PUT /users/{id}/roles` | `204` |
+| `/api/admin/access-requests?status&page` | GET | `users.write` | `GET /access-requests` | `PagedResult<AccessRequest>` |
+| `/api/admin/access-requests/[id]/approve` | POST `{ roles? }` | `users.write` | `POST /access-requests/{id}/approve` | `200 { userId }` (el API envía la invitación) |
+| `/api/admin/access-requests/[id]/reject` | POST `{ reason? }` | `users.write` | `POST /access-requests/{id}/reject` | `204` |
 | `/api/admin/users?search&page&pageSize` | GET | `users.read` | `GET /users?isActive=true` | `PagedResult<UserSummary>` (selector de destinatarios) |
 | `/api/admin/users/import` | POST multipart `file` | `users.import` | `POST /users/import` | `202 { jobId }` · `400`/`413`/`415` |
 | `/api/admin/users/import/[jobId]` | GET | `users.import` | `GET /users/import/{jobId}` | estado y contadores |

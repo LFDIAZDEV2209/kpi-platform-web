@@ -2,6 +2,7 @@ import {
   ClipboardCheckIcon,
   FileTextIcon,
   FileUpIcon,
+  InboxIcon,
   LayoutDashboardIcon,
   MailIcon,
   MonitorSmartphoneIcon,
@@ -44,6 +45,12 @@ const ADMIN_NAV: readonly AdminNavItem[] = [
     href: "/admin/users",
     icon: UserCogIcon,
     requires: "canReadUsers",
+  },
+  {
+    label: "Solicitudes",
+    href: "/admin/access-requests",
+    icon: InboxIcon,
+    requires: "canWriteUsers",
   },
   {
     label: "Importar",
@@ -89,6 +96,10 @@ export const PAGE_TITLES: Record<string, { section?: string; title: string }> =
     "/settings/profile": { section: "Cuenta", title: "Mi perfil" },
     "/settings/sessions": { section: "Cuenta", title: "Sesiones activas" },
     "/admin/users": { section: "Administración", title: "Usuarios" },
+    "/admin/access-requests": {
+      section: "Administración",
+      title: "Solicitudes de acceso",
+    },
     "/admin/users/import": {
       section: "Administración",
       title: "Importar usuarios",

@@ -104,7 +104,7 @@ function NavList({ items, label, current, badges, onNavigate }: NavListProps) {
                       {item.label}
                     </span>
                     {collapsed ? null : (
-                      <span className="rounded-md bg-sidebar-accent px-1.5 py-0.5 text-xs font-medium text-sidebar-muted">
+                      <span className="rounded-md bg-sidebar-accent px-1.5 py-0.5 text-xs font-medium text-sidebar-foreground">
                         Pronto
                       </span>
                     )}

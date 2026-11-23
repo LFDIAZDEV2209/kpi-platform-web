@@ -104,3 +104,25 @@ export const bulkBatchSchema = z.object({
   finishedAt: z.string().nullable().optional(),
 });
 export type BulkBatch = z.infer<typeof bulkBatchSchema>;
+
+/* ───────────────────────── Solicitudes de acceso (tarea 0004) ───────────────────────── */
+
+export const ACCESS_REQUEST_STATUSES = ["pending", "approved", "rejected"] as const;
+export type AccessRequestStatus = (typeof ACCESS_REQUEST_STATUSES)[number];
+
+export const accessRequestItemSchema = z.object({
+  id: z.string().min(1),
+  email: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  companyName: z.string().nullable().optional(),
+  message: z.string().nullable().optional(),
+  status: z.enum(ACCESS_REQUEST_STATUSES),
+  createdAt: z.string(),
+  reviewedAt: z.string().nullable().optional(),
+  reviewedBy: z.string().nullable().optional(),
+});
+export type AccessRequestItem = z.infer<typeof accessRequestItemSchema>;
+export const accessRequestsPageSchema = pagedResultSchema(accessRequestItemSchema);
+
+export const approvedAccessRequestSchema = z.object({ userId: z.string().min(1) });

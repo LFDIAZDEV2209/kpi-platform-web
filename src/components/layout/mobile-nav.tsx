@@ -29,6 +29,10 @@ export function MobileNav({
   user: ShellUser;
 }) {
   const [open, setOpen] = useState(false);
+  const pendingTotal = Object.values(badges ?? {}).reduce(
+    (sum, value) => sum + value,
+    0,
+  );
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -37,9 +41,21 @@ export function MobileNav({
           variant="ghost"
           size="icon-lg"
           className="rounded-xl lg:hidden"
-          aria-label="Abrir menú de navegación"
+          aria-label={
+            pendingTotal > 0
+              ? `Abrir menú de navegación (${pendingTotal} pendientes)`
+              : "Abrir menú de navegación"
+          }
         >
-          <MenuIcon aria-hidden="true" />
+          <span className="relative flex">
+            <MenuIcon aria-hidden="true" />
+            {pendingTotal > 0 ? (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 size-2.5 rounded-full bg-highlight ring-2 ring-card"
+              />
+            ) : null}
+          </span>
         </Button>
       </SheetTrigger>
       <SheetContent

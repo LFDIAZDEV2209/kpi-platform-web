@@ -158,9 +158,9 @@ export default async function DashboardPage() {
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-[-10%] -z-10 h-40 w-[70%] rounded-[100%] border-t-[3px] border-highlight"
+          className="pointer-events-none absolute -bottom-32 left-[-10%] -z-10 h-40 w-[70%] rounded-[100%] border-t-[3px] border-highlight"
         />
-        <div className="flex max-w-xl flex-col gap-4 px-6 py-9 sm:px-10 sm:py-12">
+        <div className="flex max-w-xl flex-col gap-4 px-6 pt-9 pb-12 sm:px-10 sm:pt-12 sm:pb-16 md:max-w-[min(36rem,46%)]">
           <span className="w-fit rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-highlight-foreground first-letter:uppercase">
             {period}
             {session.tenantName ? ` · ${session.tenantName}` : null}

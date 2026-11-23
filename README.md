@@ -100,6 +100,7 @@ Disponible en `/admin` para cuentas con permisos de administración (el rol `Adm
 | Pantalla | Ruta | Permiso |
 |---|---|---|
 | Usuarios: listado, filtros, alta, roles, activar/desactivar, restablecer contraseña | `/admin/users` | `users.read` (ver) · `users.write` (acciones) |
+| Solicitudes de acceso: cola por estado, aprobar con roles (Employee por defecto), rechazar con motivo | `/admin/access-requests` | `users.write` |
 | Importación CSV con progreso y errores descargables | `/admin/users/import` | `users.import` |
 | Correos masivos (texto plano, por rol o hasta 1,000 personas) | `/admin/notifications` | `notifications.send` |
 

@@ -177,3 +177,49 @@ export const userSearchQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
   pageSize: z.coerce.number().int().min(1).max(50).catch(20),
 });
+
+/* ───────────────────────── Solicitudes de acceso ───────────────────────── */
+
+export const ACCESS_REQUEST_FILTERS = [
+  "pending",
+  "approved",
+  "rejected",
+  "all",
+] as const;
+export type AccessRequestFilter = (typeof ACCESS_REQUEST_FILTERS)[number];
+export const REJECT_REASON_MAX = 500;
+
+export const accessRequestsQuerySchema = z.object({
+  status: z.enum(ACCESS_REQUEST_FILTERS).catch("pending").default("pending"),
+  page: z.coerce.number().int().min(1).max(10_000).catch(1),
+});
+export type AccessRequestsQuery = z.infer<typeof accessRequestsQuerySchema>;
+
+export function toApiAccessRequestParams(
+  query: AccessRequestsQuery,
+  pageSize = 20,
+): URLSearchParams {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(pageSize),
+  });
+  if (query.status !== "all") params.set("status", query.status);
+  return params;
+}
+
+/** Aprobar: roles opcionales (el API asigna Employee si se omiten). */
+export const approveAccessRequestSchema = z.object({
+  roles: rolesSelectionSchema.optional(),
+});
+export type ApproveAccessRequest = z.output<typeof approveAccessRequestSchema>;
+
+/** Rechazar: motivo opcional, texto plano. */
+export const rejectAccessRequestSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .max(REJECT_REASON_MAX, { error: `Máximo ${REJECT_REASON_MAX} caracteres` })
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+});
+export type RejectAccessRequest = z.output<typeof rejectAccessRequestSchema>;

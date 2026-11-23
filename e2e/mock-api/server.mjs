@@ -318,6 +318,93 @@ function handleSessions(req, res, url) {
   return false;
 }
 
+/* ── Solicitudes de acceso (tarea 0004): fixtures fijos; aprobar/rechazar no mutan la lista. ── */
+const ACCESS_REQUESTS = [
+  {
+    id: "ar-nora",
+    email: "nora.salas@peoplenet.com",
+    firstName: "Nora",
+    lastName: "Salas",
+    companyName: "PeopleNet",
+    message: "Ingresé al área de Nómina esta semana; mi líder es Luis Gómez.",
+    status: "pending",
+    createdAt: "2026-11-22T15:10:00Z",
+    reviewedAt: null,
+    reviewedBy: null,
+  },
+  {
+    id: "ar-ivan",
+    email: "ivan.rios@contratista.mx",
+    firstName: "Iván",
+    lastName: "Ríos",
+    companyName: null,
+    message: null,
+    status: "pending",
+    createdAt: "2026-11-23T09:40:00Z",
+    reviewedAt: null,
+    reviewedBy: null,
+  },
+  {
+    id: "ar-elena",
+    email: "elena.vega@peoplenet.com",
+    firstName: "Elena",
+    lastName: "Vega",
+    companyName: "PeopleNet",
+    message: "Acceso para evaluaciones del Q4.",
+    status: "approved",
+    createdAt: "2026-11-18T12:00:00Z",
+    reviewedAt: "2026-11-18T16:30:00Z",
+    reviewedBy: "ana.perez@peoplenet.com",
+  },
+  {
+    id: "ar-spam",
+    email: "ventas@spam.example",
+    firstName: "Ventas",
+    lastName: "Online",
+    companyName: "Spam S.A.",
+    message: "Ofrecemos servicios.",
+    status: "rejected",
+    createdAt: "2026-11-15T08:00:00Z",
+    reviewedAt: "2026-11-15T09:00:00Z",
+    reviewedBy: "ana.perez@peoplenet.com",
+  },
+];
+
+async function handleAccessRequests(req, res, url) {
+  const path = url.pathname;
+  if (req.method === "GET" && path === "/api/v1/admin/access-requests") {
+    const status = url.searchParams.get("status");
+    const items = ACCESS_REQUESTS.filter(
+      (item) => !status || item.status === status,
+    );
+    send(res, 200, paged(items, url));
+    return true;
+  }
+  const match = path.match(
+    /^\/api\/v1\/admin\/access-requests\/([^/]+)\/(approve|reject)$/,
+  );
+  if (match && req.method === "POST") {
+    const [, id, verb] = match;
+    const item = ACCESS_REQUESTS.find((entry) => entry.id === id);
+    if (!item) {
+      problem(res, 404, "not_found", "Request not found");
+      return true;
+    }
+    const body = (await readJson(req)) ?? {};
+    if (verb === "approve") {
+      if (body.roles !== undefined && !Array.isArray(body.roles)) {
+        problem(res, 400, "validation_error", "roles must be an array");
+        return true;
+      }
+      send(res, 200, { userId: `u-${id}` });
+      return true;
+    }
+    send(res, 204, undefined);
+    return true;
+  }
+  return false;
+}
+
 async function handle(req, res) {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
   const path = url.pathname;
@@ -345,6 +432,7 @@ async function handle(req, res) {
   }
 
   if (handleSessions(req, res, url)) return;
+  if (await handleAccessRequests(req, res, url)) return;
   if (await handlePhase2(req, res, url)) return;
 
   const base = "/api/v1/admin";

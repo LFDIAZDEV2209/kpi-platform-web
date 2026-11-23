@@ -28,13 +28,17 @@ const VALUE_PROPS = [
 ] as const;
 
 /** Fotografía por ruta: `/request-access` usa una escena distinta a la del login. */
-const HERO_BY_PATH: Record<string, { src: string; position: string }> = {
+type Hero = { src: string; position: string; extraShade?: boolean };
+
+const HERO_BY_PATH: Record<string, Hero> = {
+  // Foto más luminosa: capa adicional para mantener el texto claro ≥ 4.5:1.
   "/request-access": {
     src: "/images/people/reflection.jpg",
     position: "object-[62%_center]",
+    extraShade: true,
   },
 };
-const DEFAULT_HERO = {
+const DEFAULT_HERO: Hero = {
   src: "/images/people/login-hero.webp",
   position: "object-[78%_center]",
 };
@@ -78,6 +82,12 @@ export default async function AuthLayout({
           className={cn("object-cover", hero.position)}
         />
         <div aria-hidden="true" className="bg-hero-overlay absolute inset-0" />
+        {hero.extraShade ? (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-panel-deep/60 via-panel-deep/35 to-transparent"
+          />
+        ) : null}
 
         <div className="relative z-10 flex flex-1 flex-col gap-10 p-10 xl:p-14">
           <Link
