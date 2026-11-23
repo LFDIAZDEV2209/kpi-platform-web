@@ -111,6 +111,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           width={2503}
           height={2794}
           sizes="220px"
+          priority
           className="pointer-events-none absolute right-8 bottom-14 w-44 opacity-25 xl:w-52"
         />
         <AccentArc className="-bottom-28" />
