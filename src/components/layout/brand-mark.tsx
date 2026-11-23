@@ -58,7 +58,7 @@ export function BrandMark({
           )}
         >
           people
-          <span className={inverse ? "text-panel-muted" : "text-primary"}>
+          <span className={inverse ? "text-panel-muted" : "text-brand"}>
             net
           </span>
         </span>

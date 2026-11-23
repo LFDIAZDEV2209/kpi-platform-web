@@ -46,6 +46,9 @@ next-env.d.ts
 .codegraph/
 .claude/settings.local.json
 .claude/*.local.json
+# Pack grande de referencias; se instala localmente con `npx skills add`, no se versiona.
+.agents/skills/impeccable/
+.claude/skills/impeccable/
 
 # ---- AWS / IaC ----
 cdk.out/
