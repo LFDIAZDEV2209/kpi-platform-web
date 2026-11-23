@@ -2,6 +2,7 @@
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 import type { Role } from "@/types/admin";
 
 type RolesChecklistProps = {
@@ -59,7 +60,12 @@ export function RolesChecklist({
                 />
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-medium">{role.name}</span>
-                  <span className="truncate font-mono text-xs text-muted-foreground">
+                  <span
+                    className={cn(
+                      "truncate text-xs text-muted-foreground",
+                      !role.permissions.includes("*") && "font-mono",
+                    )}
+                  >
                     {summary}
                   </span>
                 </span>

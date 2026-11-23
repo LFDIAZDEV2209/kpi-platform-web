@@ -89,6 +89,24 @@ interpolarlos en la URL del API.
 | `/api/admin/users/[id]/activate` | POST | `users.write` | `POST /users/{id}/activate` | `204` |
 | `/api/admin/users/[id]/deactivate` | POST | `users.write` | `POST /users/{id}/deactivate` | `204` · `409 last_administrator` |
 | `/api/admin/users/[id]/roles` | PUT | `users.write` | `PUT /users/{id}/roles` | `204` |
+| `/api/admin/users?search&page&pageSize` | GET | `users.read` | `GET /users?isActive=true` | `PagedResult<UserSummary>` (selector de destinatarios) |
+| `/api/admin/users/import` | POST multipart `file` | `users.import` | `POST /users/import` | `202 { jobId }` · `400`/`413`/`415` |
+| `/api/admin/users/import/[jobId]` | GET | `users.import` | `GET /users/import/{jobId}` | estado y contadores |
+| `/api/admin/users/import/[jobId]/errors?page&pageSize` | GET | `users.import` | `GET .../errors` | `PagedResult<{ rowNumber, email, error }>` |
+| `/api/admin/users/import/[jobId]/errors.csv` | GET | `users.import` | `GET .../errors.csv` | `text/csv` como descarga (stream) |
+| `/api/admin/notifications/bulk` | POST | `notifications.send` | `POST /notifications/bulk` | `202 { batchId, queued }` |
+| `/api/admin/notifications/bulk/[batchId]` | GET | `notifications.send` | `GET /notifications/bulk/{batchId}` | estado y contadores |
+
+Reglas específicas:
+- **Import**: CSV ≤ 5 MB (`Content-Length` se comprueba antes de leer el cuerpo) y extensión/MIME CSV
+  (`text/csv`, `application/vnd.ms-excel`, `text/plain`). El BFF valida y reenvía el multipart al API
+  con timeout de 30 s.
+- **Correos**: solo texto plano. Asunto ≤ 150 y mensaje ≤ 5,000 caracteres; se rechaza cualquier
+  etiqueta HTML. Destinatarios: `{ role }` **o** `{ userIds }` (1–1,000, deduplicados), nunca ambos.
+  Sin adjuntos.
+- **Polling**: el cliente consulta jobs/batches cada 2 s con TanStack Query y se detiene en estado
+  terminal o en error (no reintenta 401/403/404). Los estados del batch no están en el contrato: se
+  aceptan como string y uno desconocido se trata como "en curso".
 
 Lecturas (`GET /users`, `GET /roles`) no pasan por el BFF: los Server Components llaman al API
 directamente con el bearer de la cookie (`lib/admin/api.ts`). Un `401` a mitad de render envía a

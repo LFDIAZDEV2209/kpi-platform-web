@@ -41,13 +41,13 @@ const ADMIN_NAV: readonly AdminNavItem[] = [
   },
   {
     label: "Importar",
-    disabled: true,
+    href: "/admin/users/import",
     icon: FileUpIcon,
     requires: "canImportUsers",
   },
   {
     label: "Correos",
-    disabled: true,
+    href: "/admin/notifications",
     icon: MailIcon,
     requires: "canSendNotifications",
   },

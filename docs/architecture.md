@@ -51,6 +51,17 @@ Decisiones:
 - `lib/env.ts`, `lib/api/*`, `lib/auth/session|refresh` y `lib/bff/*` importan `server-only`.
   `lib/auth/token.ts`, `cookies.ts` y `redirect.ts` son puros y reutilizables en cliente/tests.
 
+## Área admin
+
+- Lecturas (`/admin/users`, roles) en Server Components directamente contra el API con el bearer
+  de la cookie (`lib/admin/api.ts`); la tabla se transmite dentro de `<Suspense>` con skeleton.
+- Mutaciones y datos vivos (polling de import/correos, búsqueda de destinatarios) vía BFF
+  `/api/admin/*` (`withAdmin`: CSRF → sesión → permiso → bearer).
+- TanStack Query solo dentro de `admin/layout.tsx` (`QueryProvider`).
+- `jobId`/`batchId` en la URL (`?job=`, `?batch=`) para sobrevivir recargas.
+- E2E: `e2e/mock-api/server.mjs` sustituye al API (las lecturas RSC no son interceptables con
+  `page.route`); Playwright lo levanta en `:4010` y la app en `:3100`.
+
 ## Render y datos
 
 - Páginas protegidas: `(app)/layout.tsx` obtiene la sesión en servidor; si no hay, redirige.

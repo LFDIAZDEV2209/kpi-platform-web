@@ -1,6 +1,22 @@
-import type { CreateUserRequest } from "@/features/admin/schemas";
+import type {
+  BulkNotificationRequest,
+  CreateUserRequest,
+} from "@/features/admin/schemas";
 import { bffRequest, type BffResult } from "@/lib/bff/browser";
-import { createdUserSchema } from "@/types/admin";
+import {
+  bulkAcceptedSchema,
+  bulkBatchSchema,
+  createdUserSchema,
+  importAcceptedSchema,
+  importErrorsPageSchema,
+  importJobSchema,
+  usersPageSchema,
+  type BulkBatch,
+  type ImportError,
+  type ImportJob,
+  type PagedResult,
+  type UserSummary,
+} from "@/types/admin";
 
 /** Cliente de las rutas BFF admin (navegador). Renueva sesión ante 401 y reintenta una vez. */
 
@@ -43,4 +59,92 @@ export function updateUserRoles(
     json: { roles },
     ...withRetry,
   });
+}
+
+export function searchUsers(
+  search: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<BffResult<PagedResult<UserSummary>>> {
+  const qs = new URLSearchParams({ pageSize: "20" });
+  if (search) qs.set("search", search);
+  return bffRequest(`/api/admin/users?${qs.toString()}`, {
+    method: "GET",
+    schema: usersPageSchema,
+    signal: options.signal,
+    ...withRetry,
+  });
+}
+
+/* Importación */
+
+export function uploadImport(
+  file: File,
+): Promise<BffResult<{ jobId: string }>> {
+  const form = new FormData();
+  form.set("file", file, file.name);
+  return bffRequest("/api/admin/users/import", {
+    form,
+    schema: importAcceptedSchema,
+    ...withRetry,
+  });
+}
+
+export function importJobPath(jobId: string): string {
+  return `/api/admin/users/import/${encodeURIComponent(jobId)}`;
+}
+
+export function getImportJob(
+  jobId: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<BffResult<ImportJob>> {
+  return bffRequest(importJobPath(jobId), {
+    method: "GET",
+    schema: importJobSchema,
+    signal: options.signal,
+    ...withRetry,
+  });
+}
+
+export function getImportErrors(
+  jobId: string,
+  page: number,
+  options: { signal?: AbortSignal; pageSize?: number } = {},
+): Promise<BffResult<PagedResult<ImportError>>> {
+  const qs = new URLSearchParams({
+    page: String(page),
+    pageSize: String(options.pageSize ?? 10),
+  });
+  return bffRequest(`${importJobPath(jobId)}/errors?${qs.toString()}`, {
+    method: "GET",
+    schema: importErrorsPageSchema,
+    signal: options.signal,
+    ...withRetry,
+  });
+}
+
+/* Correos masivos */
+
+export function sendBulkNotification(
+  input: BulkNotificationRequest,
+): Promise<BffResult<{ batchId: string; queued: number }>> {
+  return bffRequest("/api/admin/notifications/bulk", {
+    json: input,
+    schema: bulkAcceptedSchema,
+    ...withRetry,
+  });
+}
+
+export function getBulkBatch(
+  batchId: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<BffResult<BulkBatch>> {
+  return bffRequest(
+    `/api/admin/notifications/bulk/${encodeURIComponent(batchId)}`,
+    {
+      method: "GET",
+      schema: bulkBatchSchema,
+      signal: options.signal,
+      ...withRetry,
+    },
+  );
 }

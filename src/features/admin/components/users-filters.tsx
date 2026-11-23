@@ -127,7 +127,7 @@ export function UsersFilters({ roles, query }: UsersFiltersProps) {
         >
           <SelectTrigger
             id="users-role"
-            className="h-10 w-full sm:w-44 lg:w-full"
+            className="w-full data-[size=default]:h-10 sm:w-44 lg:w-full"
           >
             <SelectValue placeholder="Todos los roles" />
           </SelectTrigger>
@@ -152,7 +152,7 @@ export function UsersFilters({ roles, query }: UsersFiltersProps) {
         >
           <SelectTrigger
             id="users-status"
-            className="h-10 w-full sm:w-44 lg:w-full"
+            className="w-full data-[size=default]:h-10 sm:w-44 lg:w-full"
           >
             <SelectValue />
           </SelectTrigger>

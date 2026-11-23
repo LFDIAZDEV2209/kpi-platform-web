@@ -102,8 +102,168 @@ function paged(items, url) {
   };
 }
 
-/** Handlers extra (fase 2: import y correos) se registran aquí. */
-export const extraRoutes = [];
+/* ── Importación y correos (fase 2): estado por job/batch para simular progreso ── */
+let sequence = 0;
+const importJobs = new Map();
+const bulkBatches = new Map();
+const IMPORT_ERRORS = [
+  { rowNumber: 3, email: "sin-arroba.peoplenet.com", error: "Correo inválido" },
+  {
+    rowNumber: 5,
+    email: "luis.gomez@peoplenet.com",
+    error: "El correo ya está registrado",
+  },
+];
+
+function importJobView(job) {
+  const createdAt = "2026-11-23T17:00:00Z";
+  if (job.failAll) {
+    return {
+      id: job.id,
+      status: "failed",
+      total: 0,
+      processed: 0,
+      succeeded: 0,
+      failed: 0,
+      createdAt,
+      startedAt: createdAt,
+      finishedAt: createdAt,
+    };
+  }
+  if (job.polls <= 1) {
+    return {
+      id: job.id,
+      status: "processing",
+      total: 5,
+      processed: 2,
+      succeeded: 2,
+      failed: 0,
+      createdAt,
+      startedAt: createdAt,
+      finishedAt: null,
+    };
+  }
+  return {
+    id: job.id,
+    status: "completed_with_errors",
+    total: 5,
+    processed: 5,
+    succeeded: 3,
+    failed: 2,
+    createdAt,
+    startedAt: createdAt,
+    finishedAt: "2026-11-23T17:00:05Z",
+  };
+}
+
+function bulkView(batch) {
+  const createdAt = "2026-11-23T17:00:00Z";
+  if (batch.polls <= 1) {
+    return {
+      id: batch.id,
+      subject: batch.subject,
+      status: "sending",
+      total: batch.total,
+      sent: Math.floor(batch.total / 2),
+      failed: 0,
+      createdAt,
+      finishedAt: null,
+    };
+  }
+  return {
+    id: batch.id,
+    subject: batch.subject,
+    status: "completed",
+    total: batch.total,
+    sent: batch.total,
+    failed: 0,
+    createdAt,
+    finishedAt: "2026-11-23T17:00:04Z",
+  };
+}
+
+async function handlePhase2(req, res, url) {
+  const path = url.pathname;
+  const base = "/api/v1/admin";
+
+  if (req.method === "POST" && path === `${base}/users/import`) {
+    const type = req.headers["content-type"] ?? "";
+    if (!type.startsWith("multipart/form-data")) {
+      problem(res, 415, "unsupported_media_type", "Unsupported");
+      return true;
+    }
+    const body = (await readBody(req)).toString("utf8");
+    if (!body.includes('name="file"')) {
+      problem(res, 400, "validation_error", "Missing file");
+      return true;
+    }
+    sequence += 1;
+    const id = `job-${sequence}`;
+    importJobs.set(id, { id, polls: 0, failAll: body.includes("fail-all") });
+    send(res, 202, { jobId: id });
+    return true;
+  }
+
+  const importMatch = path.match(
+    /^\/api\/v1\/admin\/users\/import\/([^/]+)(\/errors(\.csv)?)?$/,
+  );
+  if (req.method === "GET" && importMatch) {
+    const [, id, errorsPart, csv] = importMatch;
+    const job = importJobs.get(id);
+    if (!job) {
+      problem(res, 404, "not_found", "Job not found");
+      return true;
+    }
+    if (!errorsPart) {
+      job.polls += 1;
+      send(res, 200, importJobView(job));
+      return true;
+    }
+    if (csv) {
+      const lines = [
+        "rowNumber,email,error",
+        ...IMPORT_ERRORS.map(
+          (item) => `${item.rowNumber},${item.email},${item.error}`,
+        ),
+      ];
+      send(res, 200, `${lines.join("\n")}\n`, { "Content-Type": "text/csv" });
+      return true;
+    }
+    send(res, 200, paged(IMPORT_ERRORS, url));
+    return true;
+  }
+
+  if (req.method === "POST" && path === `${base}/notifications/bulk`) {
+    const body = await readJson(req);
+    const total =
+      body?.recipients?.userIds?.length ?? (body?.recipients?.role ? 42 : 0);
+    if (!body?.subject || !body?.message || total === 0) {
+      problem(res, 400, "validation_error", "Invalid bulk");
+      return true;
+    }
+    sequence += 1;
+    const id = `batch-${sequence}`;
+    bulkBatches.set(id, { id, polls: 0, subject: body.subject, total });
+    send(res, 202, { batchId: id, queued: total });
+    return true;
+  }
+
+  const bulkMatch = path.match(
+    /^\/api\/v1\/admin\/notifications\/bulk\/([^/]+)$/,
+  );
+  if (req.method === "GET" && bulkMatch) {
+    const batch = bulkBatches.get(bulkMatch[1]);
+    if (!batch) {
+      problem(res, 404, "not_found", "Batch not found");
+      return true;
+    }
+    batch.polls += 1;
+    send(res, 200, bulkView(batch));
+    return true;
+  }
+
+  return false;
+}
 
 async function handle(req, res) {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
@@ -114,16 +274,7 @@ async function handle(req, res) {
     return problem(res, 401, "invalid_token", "Unauthorized");
   }
 
-  for (const route of extraRoutes) {
-    const result = await route(req, res, url, {
-      send,
-      problem,
-      readBody,
-      readJson,
-      paged,
-    });
-    if (result !== false) return;
-  }
+  if (await handlePhase2(req, res, url)) return;
 
   const base = "/api/v1/admin";
   if (req.method === "GET" && path === `${base}/roles`)

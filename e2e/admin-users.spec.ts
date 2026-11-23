@@ -18,7 +18,7 @@ test.describe("admin · usuarios", () => {
     const table = page.getByRole("table");
     await expect(table.getByRole("row")).toHaveCount(5); // cabecera + 4
     await expect(table.getByText("luis.gomez@peoplenet.com")).toBeVisible();
-    await expect(table.getByText("Pendiente de confirmar")).toBeVisible();
+    await expect(table.getByText("Pendiente de confirmar").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("Mostrando 1–4 de 4 usuarios")).toBeVisible();
 
     await page
@@ -132,5 +132,41 @@ test.describe("admin · usuarios", () => {
     await expect(page.getByText("users.read")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Principal" });
     await expect(nav.getByText("Administración")).toHaveCount(0);
+  });
+
+  test("el BFF admin exige sesión, permiso y mismo origen", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const anonymous = await page.request.get("/api/admin/users/import/job-1");
+    expect(anonymous.status()).toBe(401);
+
+    await signIn(context, PERSONAS.employee);
+    const forbidden = await page.request.get("/api/admin/users/import/job-1");
+    expect(forbidden.status()).toBe(403);
+    expect(await forbidden.json()).toMatchObject({ code: "forbidden" });
+
+    await context.clearCookies();
+    await signIn(context, PERSONAS.admin);
+    const crossSite = await page.request.post(
+      "/api/admin/users/u-manager/reset-password",
+      {
+        headers: {
+          Origin: "https://evil.example",
+          "Sec-Fetch-Site": "cross-site",
+        },
+      },
+    );
+    expect(crossSite.status()).toBe(403);
+    expect(await crossSite.json()).toMatchObject({ code: "csrf_rejected" });
+
+    const sameOrigin = await page.request.post(
+      "/api/admin/users/u-manager/reset-password",
+      {
+        headers: { Origin: baseURL ?? "", "Sec-Fetch-Site": "same-origin" },
+      },
+    );
+    expect(sameOrigin.status()).toBe(202);
   });
 });

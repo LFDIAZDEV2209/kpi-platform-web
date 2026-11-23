@@ -97,6 +97,11 @@ Disponible en `/admin` para cuentas con permisos de administración (el rol `Adm
 | Pantalla | Ruta | Permiso |
 |---|---|---|
 | Usuarios: listado, filtros, alta, roles, activar/desactivar, restablecer contraseña | `/admin/users` | `users.read` (ver) · `users.write` (acciones) |
+| Importación CSV con progreso y errores descargables | `/admin/users/import` | `users.import` |
+| Correos masivos (texto plano, por rol o hasta 1,000 personas) | `/admin/notifications` | `notifications.send` |
+
+Plantilla de importación: [`public/templates/plantilla-usuarios.csv`](public/templates/plantilla-usuarios.csv)
+(`email,firstName,lastName,roles`; varios roles separados por `;`).
 
 El grupo "Administración" del menú solo aparece con permisos. Sin `users.read`, `/admin/*` muestra un
 403. Rutas BFF y reglas en [`docs/auth-bff.md`](docs/auth-bff.md#área-admin-apiadmin).

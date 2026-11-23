@@ -80,3 +80,100 @@ export function toApiUsersParams(query: UsersQuery): URLSearchParams {
     params.set("isActive", String(query.status === "active"));
   return params;
 }
+
+/* ───────────────────────── Importación CSV ───────────────────────── */
+
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+/** Tipos que los navegadores reportan para CSV (Windows/Excel usa `application/vnd.ms-excel`). */
+const CSV_MIME_TYPES = new Set([
+  "text/csv",
+  "application/vnd.ms-excel",
+  "text/plain",
+  "",
+]);
+export const IMPORT_COLUMNS = [
+  "email",
+  "firstName",
+  "lastName",
+  "roles",
+] as const;
+
+/** Validación del archivo antes de subirlo (cliente) y al recibirlo (BFF). */
+export const importFileSchema = z
+  .custom<File>(
+    (value) => typeof File !== "undefined" && value instanceof File,
+    {
+      error: "Selecciona un archivo CSV",
+    },
+  )
+  .refine((file) => file.size > 0, { error: "El archivo está vacío" })
+  .refine((file) => file.size <= MAX_IMPORT_BYTES, {
+    error: "El archivo supera el máximo de 5 MB",
+  })
+  .refine(
+    (file) => /\.csv$/i.test(file.name) && CSV_MIME_TYPES.has(file.type),
+    {
+      error: "El archivo debe ser .csv",
+    },
+  );
+
+export const importErrorsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10_000).catch(1),
+  pageSize: z.coerce.number().int().min(1).max(100).catch(10),
+});
+
+/* ───────────────────────── Correos masivos ───────────────────────── */
+
+export const MAX_RECIPIENTS = 1000;
+export const MAX_SUBJECT_LENGTH = 150;
+export const MAX_MESSAGE_LENGTH = 5000;
+
+/** Detecta etiquetas HTML (`<b>`, `</p>`, `<!--`, `<img ...>`). El correo es solo texto plano. */
+const HTML_TAG = /<\s*[a-z!/][^>]*>/i;
+const noHtml = (label: string) =>
+  z.string().refine((value) => !HTML_TAG.test(value), {
+    error: `${label} no puede contener HTML; escribe solo texto`,
+  });
+
+export const bulkRecipientsSchema = z.union([
+  z.object({ role: roleName, userIds: z.undefined().optional() }),
+  z.object({
+    role: z.undefined().optional(),
+    userIds: z
+      .array(userIdSchema)
+      .min(1, { error: "Selecciona al menos un destinatario" })
+      .max(MAX_RECIPIENTS, {
+        error: `Máximo ${MAX_RECIPIENTS.toLocaleString("es-MX")} destinatarios`,
+      })
+      .transform((ids) => Array.from(new Set(ids))),
+  }),
+]);
+
+export const bulkNotificationSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1, { error: "Escribe el asunto" })
+    .max(MAX_SUBJECT_LENGTH, {
+      error: `Máximo ${MAX_SUBJECT_LENGTH} caracteres`,
+    })
+    .pipe(noHtml("El asunto")),
+  message: z
+    .string()
+    .trim()
+    .min(1, { error: "Escribe el mensaje" })
+    .max(MAX_MESSAGE_LENGTH, {
+      error: `Máximo ${MAX_MESSAGE_LENGTH.toLocaleString("es-MX")} caracteres`,
+    })
+    .pipe(noHtml("El mensaje")),
+  recipients: bulkRecipientsSchema,
+});
+export type BulkNotificationInput = z.input<typeof bulkNotificationSchema>;
+export type BulkNotificationRequest = z.output<typeof bulkNotificationSchema>;
+
+/** Búsqueda de destinatarios desde el compositor (`GET /api/admin/users`). */
+export const userSearchQuerySchema = z.object({
+  search: z.string().trim().max(100).catch(""),
+  page: z.coerce.number().int().min(1).max(10_000).catch(1),
+  pageSize: z.coerce.number().int().min(1).max(50).catch(20),
+});

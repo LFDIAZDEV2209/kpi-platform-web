@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { Forbidden } from "@/components/layout/forbidden";
+import { QueryProvider } from "@/components/providers/query-provider";
 import { PERMISSIONS, hasPermission } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
 
@@ -22,5 +23,5 @@ export default async function AdminLayout({
   if (!hasPermission(session, PERMISSIONS.usersRead)) {
     return <Forbidden permission={PERMISSIONS.usersRead} />;
   }
-  return children;
+  return <QueryProvider>{children}</QueryProvider>;
 }

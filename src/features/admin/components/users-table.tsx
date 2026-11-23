@@ -60,7 +60,9 @@ export function UsersTable({
             <TableHead scope="col" className="hidden md:table-cell">
               Roles
             </TableHead>
-            <TableHead scope="col">Estado</TableHead>
+            <TableHead scope="col" className="hidden sm:table-cell">
+              Estado
+            </TableHead>
             <TableHead scope="col" className="hidden lg:table-cell">
               Creado
             </TableHead>
@@ -84,18 +86,27 @@ export function UsersTable({
                         </span>
                       ) : null}
                     </span>
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="truncate text-[0.8125rem] text-muted-foreground">
                       {user.email}
                     </span>
-                    <div className="mt-1.5 md:hidden">
+                    <span className="text-xs text-muted-foreground lg:hidden">
+                      Creado{" "}
+                      <time dateTime={user.createdAt}>
+                        {formatDate(user.createdAt)}
+                      </time>
+                    </span>
+                    <div className="mt-1.5 flex flex-col items-start gap-1.5 md:hidden">
                       <RoleBadges roles={user.roles} />
+                      <span className="sm:hidden">
+                        <UserStatusBadge user={user} />
+                      </span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   <RoleBadges roles={user.roles} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <UserStatusBadge user={user} />
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground tabular-nums lg:table-cell">

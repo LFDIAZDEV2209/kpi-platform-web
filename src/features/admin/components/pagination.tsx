@@ -38,37 +38,40 @@ export function Pagination({
         Mostrando {formatNumber(from)}–{formatNumber(to)} de{" "}
         {formatNumber(totalItems)} {noun}
       </p>
-      <div className="flex items-center gap-2">
-        {hasPrev ? (
-          <Button asChild variant="outline" size="sm" className="h-9 px-3">
-            <Link href={hrefFor(page - 1)} rel="prev" scroll={false}>
+      {totalPages > 1 ? (
+        <div className="flex items-center gap-2">
+          {hasPrev ? (
+            <Button asChild variant="outline" size="sm" className="h-9 px-3">
+              <Link href={hrefFor(page - 1)} rel="prev" scroll={false}>
+                <ChevronLeftIcon aria-hidden="true" />
+                Anterior
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" className="h-9 px-3" disabled>
               <ChevronLeftIcon aria-hidden="true" />
               Anterior
-            </Link>
-          </Button>
-        ) : (
-          <Button variant="outline" size="sm" className="h-9 px-3" disabled>
-            <ChevronLeftIcon aria-hidden="true" />
-            Anterior
-          </Button>
-        )}
-        <span className="px-1 text-muted-foreground tabular-nums">
-          Página {formatNumber(page)} de {formatNumber(Math.max(totalPages, 1))}
-        </span>
-        {hasNext ? (
-          <Button asChild variant="outline" size="sm" className="h-9 px-3">
-            <Link href={hrefFor(page + 1)} rel="next" scroll={false}>
+            </Button>
+          )}
+          <span className="px-1 text-muted-foreground tabular-nums">
+            Página {formatNumber(page)} de{" "}
+            {formatNumber(Math.max(totalPages, 1))}
+          </span>
+          {hasNext ? (
+            <Button asChild variant="outline" size="sm" className="h-9 px-3">
+              <Link href={hrefFor(page + 1)} rel="next" scroll={false}>
+                Siguiente
+                <ChevronRightIcon aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" className="h-9 px-3" disabled>
               Siguiente
               <ChevronRightIcon aria-hidden="true" />
-            </Link>
-          </Button>
-        ) : (
-          <Button variant="outline" size="sm" className="h-9 px-3" disabled>
-            Siguiente
-            <ChevronRightIcon aria-hidden="true" />
-          </Button>
-        )}
-      </div>
+            </Button>
+          )}
+        </div>
+      ) : null}
     </nav>
   );
 }

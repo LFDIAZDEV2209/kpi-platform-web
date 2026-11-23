@@ -19,6 +19,10 @@ export type ApiRequestOptions = {
   /** Política de caché explícita. Por defecto `no-store` (datos por usuario). */
   cache?: RequestCache;
   timeoutMs?: number;
+  /** Body multipart; excluyente con `body`. El boundary lo fija `fetch`. */
+  form?: FormData;
+  /** Cabecera `Accept` (p. ej. `text/csv`). Por defecto JSON/ProblemDetails. */
+  accept?: string;
 };
 
 async function request(
@@ -31,11 +35,12 @@ async function request(
     token,
     cache = "no-store",
     timeoutMs = DEFAULT_TIMEOUT_MS,
+    form,
+    accept = "application/json, application/problem+json",
   } = options;
-  const headers = new Headers({
-    Accept: "application/json, application/problem+json",
-  });
-  if (body !== undefined) headers.set("Content-Type", "application/json");
+  const headers = new Headers({ Accept: accept });
+  if (body !== undefined && !form)
+    headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   let response: Response;
@@ -43,7 +48,7 @@ async function request(
     response = await fetch(`${getEnv().API_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
       cache,
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -102,4 +107,15 @@ export async function apiSend(
   options: ApiRequestOptions = {},
 ): Promise<void> {
   await request(path, { method: "POST", ...options });
+}
+
+/**
+ * Devuelve la `Response` cruda (ya validado el status) para reenviar cuerpos no JSON,
+ * como el CSV de errores de importación. El llamador decide cómo consumir el stream.
+ */
+export function apiRaw(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<Response> {
+  return request(path, options);
 }

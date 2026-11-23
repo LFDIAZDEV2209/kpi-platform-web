@@ -99,3 +99,21 @@ export async function bffRequest<T>(
     ? { ok: true, data: parsed.data }
     : { ok: false, error: CONTRACT_ERROR };
 }
+
+/** Error tipado para consumidores que trabajan con excepciones (TanStack Query). */
+export class BffRequestError extends Error {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(error: BffError) {
+    super(error.title);
+    this.name = "BffRequestError";
+    this.code = error.code;
+    this.status = error.status;
+  }
+}
+
+export function unwrap<T>(result: BffResult<T>): T {
+  if (!result.ok) throw new BffRequestError(result.error);
+  return result.data;
+}
