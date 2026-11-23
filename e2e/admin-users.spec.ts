@@ -129,7 +129,6 @@ test.describe("admin · usuarios", () => {
         name: "No tienes acceso a esta sección",
       }),
     ).toBeVisible();
-    await expect(page.getByText("users.read")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Principal" });
     await expect(nav.getByText("Administración")).toHaveCount(0);
   });

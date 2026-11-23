@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { Forbidden } from "@/components/layout/forbidden";
 import { QueryProvider } from "@/components/providers/query-provider";
-import { PERMISSIONS, hasPermission } from "@/lib/auth/permissions";
+import { adminCapabilities } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Área de administración: exige `users.read`. Sin permiso se renderiza un 403 en lugar de
- * redirigir, para que la persona entienda qué ocurre. El API vuelve a autorizar cada llamada.
+ * Área de administración: exige al menos un permiso admin. Cada página valida el suyo
+ * (`users.read`, `users.import`, `notifications.send`). El API vuelve a autorizar cada llamada.
  */
 export default async function AdminLayout({
   children,
@@ -20,8 +20,14 @@ export default async function AdminLayout({
   children: ReactNode;
 }) {
   const session = await requireSession();
-  if (!hasPermission(session, PERMISSIONS.usersRead)) {
-    return <Forbidden permission={PERMISSIONS.usersRead} />;
+  const capabilities = adminCapabilities(session);
+  const allowed =
+    capabilities.canReadUsers ||
+    capabilities.canWriteUsers ||
+    capabilities.canImportUsers ||
+    capabilities.canSendNotifications;
+  if (!allowed) {
+    return <Forbidden />;
   }
   return <QueryProvider>{children}</QueryProvider>;
 }

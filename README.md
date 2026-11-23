@@ -103,8 +103,9 @@ Disponible en `/admin` para cuentas con permisos de administración (el rol `Adm
 Plantilla de importación: [`public/templates/plantilla-usuarios.csv`](public/templates/plantilla-usuarios.csv)
 (`email,firstName,lastName,roles`; varios roles separados por `;`).
 
-El grupo "Administración" del menú solo aparece con permisos. Sin `users.read`, `/admin/*` muestra un
-403. Rutas BFF y reglas en [`docs/auth-bff.md`](docs/auth-bff.md#área-admin-apiadmin).
+El grupo "Administración" del menú solo aparece con permisos. Cada sección exige el suyo
+(`users.read`, `users.import`, `notifications.send`); sin ninguno, `/admin/*` muestra un 403.
+Rutas BFF y reglas en [`docs/auth-bff.md`](docs/auth-bff.md#área-admin-apiadmin).
 
 ## Documentación
 
