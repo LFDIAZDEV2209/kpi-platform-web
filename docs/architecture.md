@@ -62,6 +62,14 @@ Decisiones:
 - E2E: `e2e/mock-api/server.mjs` sustituye al API (las lecturas RSC no son interceptables con
   `page.route`); Playwright lo levanta en `:4010` y la app en `:3100`.
 
+## Sesión e inactividad
+
+- `features/session/idle-controller.ts`: lógica pura (sin React/DOM) con un solo `setTimeout`
+  reprogramado al siguiente umbral; probada con fake timers y un bus en memoria.
+- `SessionActivityProvider` solo conecta eventos del navegador, el canal entre pestañas y el
+  `AlertDialog`. La navegación de salida es completa (`lib/navigation.ts`) para descartar estado.
+- Lecturas autenticadas en servidor centralizadas en `lib/api/authed.ts` (401 → login con motivo).
+
 ## Render y datos
 
 - Páginas protegidas: `(app)/layout.tsx` obtiene la sesión en servidor; si no hay, redirige.

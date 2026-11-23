@@ -39,6 +39,9 @@ formularios muestran "No pudimos conectar con el servidor".
 | `NEXT_PUBLIC_APP_NAME` | Sí                   | `KPI Platform`          | Nombre visible del producto.                                          |
 | `SESSION_SECRET`       | Sí (≥ 32 caracteres) | —                       | Reservado para firmas locales del BFF. No se usa para el JWT del API. |
 
+| `NEXT_PUBLIC_SESSION_IDLE_MINUTES` | No (30) | `30` | Cierre de sesión por inactividad. |
+| `NEXT_PUBLIC_SESSION_WARN_MINUTES` | No (2) | `2` | Aviso previo al cierre (debe ser menor). |
+
 `.env.local` está ignorado por git; `.env.example` es la plantilla versionada.
 
 ## Scripts
@@ -114,6 +117,12 @@ Rutas BFF y reglas en [`docs/auth-bff.md`](docs/auth-bff.md#área-admin-apiadmin
 - CI en `.github/workflows/ci.yml` (lint, types, tests, build y e2e con Playwright).
 - Arquitectura AWS objetivo y decisión CI/CD: [`../docs/AWS-DEPLOYMENT.md`](../docs/AWS-DEPLOYMENT.md).
 - `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` y `deploymentId` son obligatorios con más de una tarea en ECS.
+
+## Sesión
+
+- Cierre por inactividad con aviso previo y coordinación entre pestañas.
+- `/settings/sessions`: sesiones activas por dispositivo, revocar una o cerrar las demás.
+- Sesión expirada o revocada: `/login?reason=expired` conservando la ruta de retorno.
 
 ## Documentación
 

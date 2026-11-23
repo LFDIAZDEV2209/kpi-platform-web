@@ -2,11 +2,13 @@ import "server-only";
 
 import { z } from "zod";
 
+import { sessionConfigSchema } from "@/lib/session-config";
+
 /**
  * Variables de entorno del servidor. Se validan una sola vez y se congelan.
  * `instrumentation.ts` fuerza la validación al arrancar el servidor para fallar rápido.
  */
-const envSchema = z.object({
+const baseEnvSchema = z.object({
   API_URL: z.url({
     error: "API_URL debe ser una URL absoluta (p. ej. http://localhost:8080)",
   }),
@@ -21,6 +23,9 @@ const envSchema = z.object({
     .enum(["development", "test", "production"])
     .default("development"),
 });
+
+/** Base + política de sesión (opcional, con defaults; inválida = error al arrancar). */
+const envSchema = baseEnvSchema.and(sessionConfigSchema);
 
 export type Env = z.infer<typeof envSchema>;
 

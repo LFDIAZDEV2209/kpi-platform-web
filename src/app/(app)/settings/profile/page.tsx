@@ -1,4 +1,6 @@
+import { ChevronRightIcon, MonitorSmartphoneIcon } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
@@ -42,7 +44,7 @@ export default async function ProfilePage() {
         description="Tus datos de acceso a la plataforma. Para corregir tu nombre o correo, contacta a tu administrador."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader>
             <CardTitle>
@@ -97,6 +99,29 @@ export default async function ProfilePage() {
                 </span>
               </DataRow>
             </dl>
+          </CardContent>
+          <CardContent>
+            <Link
+              href="/settings/sessions"
+              className="group flex items-center gap-3 rounded-xl border bg-muted/40 p-3.5 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card text-primary shadow-soft"
+              >
+                <MonitorSmartphoneIcon className="size-5" strokeWidth={1.75} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-semibold">Sesiones activas</span>
+                <span className="text-xs text-muted-foreground">
+                  Revisa y cierra sesiones en otros dispositivos.
+                </span>
+              </span>
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
           </CardContent>
         </Card>
 

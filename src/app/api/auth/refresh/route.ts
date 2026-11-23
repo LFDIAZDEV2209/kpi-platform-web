@@ -11,6 +11,7 @@ import { ApiError } from "@/lib/api/errors";
 import {
   NO_STORE,
   csrfRejected,
+  errorResponse,
   isSameOriginRequest,
   toErrorResponse,
   toSessionUser,
@@ -39,7 +40,17 @@ export async function POST(request: Request) {
     if (error instanceof ApiError && error.status >= 500)
       return toErrorResponse(error);
     await clearSession();
-    if (error instanceof ApiError) return unauthenticated();
+    if (error instanceof ApiError) {
+      // `session_expired`: el API cerró la sesión por inactividad o vida absoluta.
+      return errorResponse({
+        title: "Tu sesión expiró",
+        status: 401,
+        code:
+          error.code === "session_expired"
+            ? "session_expired"
+            : "unauthenticated",
+      });
+    }
     throw error;
   }
 }

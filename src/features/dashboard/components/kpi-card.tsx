@@ -25,7 +25,7 @@ export function KpiCard({ label, hint, icon: Icon, value }: KpiCardProps) {
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-medium text-muted-foreground">{label}</h3>
         {value === null ? (
-          <p className="text-xl font-semibold tracking-tight text-muted-foreground/80 sm:text-2xl">
+          <p className="text-lg font-medium tracking-tight text-muted-foreground">
             Sin datos
           </p>
         ) : (

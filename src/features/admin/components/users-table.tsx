@@ -52,7 +52,7 @@ export function UsersTable({
     <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
       <Table>
         <TableCaption className="sr-only">{caption}</TableCaption>
-        <TableHeader className="bg-muted/40">
+        <TableHeader className="bg-muted/40 max-sm:sr-only">
           <TableRow>
             <TableHead scope="col" className="pl-4">
               Usuario

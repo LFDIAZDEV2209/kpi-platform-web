@@ -91,7 +91,7 @@ export default async function HomePage() {
               width={2503}
               height={2794}
               sizes="200px"
-              className="pointer-events-none absolute -top-4 -right-6 w-44 opacity-20 sm:w-52"
+              className="pointer-events-none absolute -right-8 -bottom-10 w-36 opacity-10 sm:w-44"
             />
             <ul className="relative flex flex-col gap-6">
               {PILLARS.map(({ icon: Icon, title, body }) => (

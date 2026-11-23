@@ -96,7 +96,7 @@
   --success: oklch(0.56 0.13 155);
   --warning: oklch(0.62 0.14 70);
   --border: oklch(0.91 0.014 260);
-  --input: oklch(0.87 0.02 260);
+  --input: oklch(0.7 0.035 262);
   --ring: oklch(0.53 0.19 260);
 
   /* Azul PeopleNet profundo: superficies de marca, acentos de texto, ítem activo. */
@@ -142,8 +142,8 @@
   --popover-foreground: oklch(0.965 0.008 260);
 
   /* En oscuro el azul de acción se aclara y el texto encima pasa a navy (contraste AA). */
-  --primary: oklch(0.74 0.13 255);
-  --primary-foreground: oklch(0.18 0.045 264);
+  --primary: oklch(0.55 0.18 259);
+  --primary-foreground: oklch(0.99 0.003 260);
   --secondary: oklch(0.28 0.055 263);
   --secondary-foreground: oklch(0.965 0.008 260);
   --muted: oklch(0.27 0.05 263);
@@ -154,7 +154,7 @@
   --success: oklch(0.74 0.14 155);
   --warning: oklch(0.8 0.13 80);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 16%);
+  --input: oklch(0.56 0.045 260);
   --ring: oklch(0.74 0.13 255);
 
   --brand: oklch(0.76 0.12 255);
@@ -180,8 +180,8 @@
 
   --sidebar: oklch(0.205 0.05 264);
   --sidebar-foreground: oklch(0.88 0.025 258);
-  --sidebar-primary: oklch(0.74 0.13 255);
-  --sidebar-primary-foreground: oklch(0.18 0.045 264);
+  --sidebar-primary: oklch(0.55 0.18 259);
+  --sidebar-primary-foreground: oklch(0.99 0.003 260);
   --sidebar-accent: oklch(0.3 0.075 262);
   --sidebar-accent-foreground: oklch(0.97 0.008 260);
   --sidebar-border: oklch(1 0 0 / 9%);

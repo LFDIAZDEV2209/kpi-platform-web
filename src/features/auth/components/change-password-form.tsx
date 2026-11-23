@@ -68,7 +68,7 @@ export function ChangePasswordForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="max-w-md">
+    <form onSubmit={onSubmit} noValidate className="w-full">
       <FieldGroup className="gap-5">
         {formError ? (
           <FormAlert tone="error" title="No pudimos cambiar tu contraseña">

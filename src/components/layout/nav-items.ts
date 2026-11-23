@@ -4,6 +4,7 @@ import {
   FileUpIcon,
   LayoutDashboardIcon,
   MailIcon,
+  MonitorSmartphoneIcon,
   TargetIcon,
   UserCogIcon,
   UserRoundIcon,
@@ -28,6 +29,11 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 
 export const ACCOUNT_NAV: readonly NavItem[] = [
   { label: "Mi perfil", href: "/settings/profile", icon: UserRoundIcon },
+  {
+    label: "Sesiones",
+    href: "/settings/sessions",
+    icon: MonitorSmartphoneIcon,
+  },
 ];
 
 type AdminNavItem = NavItem & { requires: keyof AdminCapabilities };
@@ -81,6 +87,7 @@ export const PAGE_TITLES: Record<string, { section?: string; title: string }> =
   {
     "/dashboard": { title: "Dashboard" },
     "/settings/profile": { section: "Cuenta", title: "Mi perfil" },
+    "/settings/sessions": { section: "Cuenta", title: "Sesiones activas" },
     "/admin/users": { section: "Administración", title: "Usuarios" },
     "/admin/users/import": {
       section: "Administración",

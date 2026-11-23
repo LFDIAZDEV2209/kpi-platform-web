@@ -1,5 +1,6 @@
 import type { z } from "zod";
 
+import { redirectToLogin } from "@/lib/auth/client-session";
 import { bffErrorSchema, type BffError } from "@/types/api";
 
 /**
@@ -75,8 +76,14 @@ export async function bffRequest<T>(
     response = await call(path, options);
     if (response.status === 401 && options.retryOnUnauthorized) {
       const refreshed = await call("/api/auth/refresh", {});
-      if (!refreshed.ok) return { ok: false, error: await toError(refreshed) };
+      if (!refreshed.ok) {
+        const error = await toError(refreshed);
+        // Refresh rechazado (expiró por inactividad/absoluto o fue revocado): login con motivo.
+        if (refreshed.status === 401) redirectToLogin("expired");
+        return { ok: false, error };
+      }
       response = await call(path, options);
+      if (response.status === 401) redirectToLogin("expired");
     }
   } catch (error) {
     // Cancelación explícita del llamador: se propaga para que TanStack Query la gestione.

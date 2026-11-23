@@ -47,6 +47,7 @@ export const API_ERROR_CODES = [
   "invalid_credentials",
   "invalid_token",
   "refresh_reuse_detected",
+  "session_expired",
   "email_not_confirmed",
   "forbidden",
   "not_found",

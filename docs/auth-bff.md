@@ -74,6 +74,32 @@ Las claves de `errors` se normalizan a camelCase (`Email`/`$.email` → `email`)
 
 Mapeo de `code` a mensajes es-MX en `features/auth/messages.ts`. Nunca mostrar `detail` crudo del backend.
 
+## Sesiones e inactividad (tarea 0003)
+
+| Ruta BFF | Método | API | Respuesta |
+|---|---|---|---|
+| `/api/auth/sessions` | GET | `GET /api/v1/auth/sessions` | `{ items: [{ id, createdAt, lastUsedAt, ipAddress, userAgent, current }] }` |
+| `/api/auth/sessions` | DELETE | `DELETE /api/v1/auth/sessions` | `204` (cierra todas menos la actual) |
+| `/api/auth/sessions/[id]` | DELETE | `DELETE /api/v1/auth/sessions/{id}` | `204` |
+
+- Guardia `withSession` (`lib/bff/session-guard.ts`): CSRF en DELETE, access vigente, bearer al API.
+  La página `/settings/sessions` lee en servidor con `authedGet`.
+- **Refresh expirado**: si el API responde `401 session_expired` (o cualquier rechazo del refresh),
+  `/api/auth/refresh` limpia cookies y responde `401 { code: "session_expired" | "unauthenticated" }`;
+  `proxy.ts` limpia cookies y redirige a `/login?reason=expired&next=<ruta>` (las rutas `/api/*`
+  reciben `401 session_expired`). `/login` es pública: no hay bucle.
+- **Cliente**: `bffRequest(..., { retryOnUnauthorized: true })` renueva y reintenta una vez; si el
+  refresh devuelve 401, `redirectToLogin("expired")` navega a login conservando `next` (una sola vez
+  aunque fallen varias peticiones).
+- **Inactividad** (`SessionActivityProvider` en `(app)/layout.tsx`, núcleo `IdleController`):
+  `NEXT_PUBLIC_SESSION_IDLE_MINUTES` (30) y `NEXT_PUBLIC_SESSION_WARN_MINUTES` (2). Actividad real
+  (pointer, teclado, rueda, touch, scroll, volver a la pestaña) con throttle de 5 s; aviso con cuenta
+  regresiva (`POST /api/auth/refresh` para seguir); al vencer `POST /api/auth/logout` y
+  `/login?reason=idle`. Pestañas coordinadas con `BroadcastChannel("kpi-session")`: `activity`,
+  `refresh` (cierra el aviso en todas sin otro refresh), `logout` (las demás salen sin llamar al API).
+  Pestaña oculta: sin timers; al volver se evalúa el tiempo transcurrido.
+- `/login?reason=idle|expired|logout` muestra un aviso accesible (`role="status"`).
+
 ## Área admin (`/api/admin/*`)
 
 Base del API: `{API_URL}/api/v1/admin`. Todas las rutas pasan por `withAdmin` (`lib/bff/admin.ts`):

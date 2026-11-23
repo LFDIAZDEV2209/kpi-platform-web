@@ -265,6 +265,59 @@ async function handlePhase2(req, res, url) {
   return false;
 }
 
+/* ── Sesiones activas (tarea 0003): lista fija; DELETE responde 204 sin mutar estado. ── */
+const SESSIONS = [
+  {
+    id: "s-current",
+    createdAt: "2026-11-23T14:00:00Z",
+    lastUsedAt: "2026-11-23T17:55:00Z",
+    ipAddress: "189.203.14.22",
+    userAgent:
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    current: true,
+  },
+  {
+    id: "s-phone",
+    createdAt: "2026-11-20T15:30:00Z",
+    lastUsedAt: "2026-11-22T23:10:00Z",
+    ipAddress: "187.190.40.7",
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+    current: false,
+  },
+  {
+    id: "s-laptop",
+    createdAt: "2026-11-02T13:00:00Z",
+    lastUsedAt: "2026-11-15T19:45:00Z",
+    ipAddress: null,
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+    current: false,
+  },
+];
+
+function handleSessions(req, res, url) {
+  const path = url.pathname;
+  if (path === "/api/v1/auth/sessions") {
+    if (req.method === "GET") {
+      send(res, 200, { items: SESSIONS });
+      return true;
+    }
+    if (req.method === "DELETE") {
+      send(res, 204, undefined);
+      return true;
+    }
+  }
+  const match = path.match(/^\/api\/v1\/auth\/sessions\/([^/]+)$/);
+  if (match && req.method === "DELETE") {
+    const session = SESSIONS.find((item) => item.id === match[1]);
+    if (!session) problem(res, 404, "not_found", "Session not found");
+    else send(res, 204, undefined);
+    return true;
+  }
+  return false;
+}
+
 async function handle(req, res) {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
   const path = url.pathname;
@@ -274,6 +327,7 @@ async function handle(req, res) {
     return problem(res, 401, "invalid_token", "Unauthorized");
   }
 
+  if (handleSessions(req, res, url)) return;
   if (await handlePhase2(req, res, url)) return;
 
   const base = "/api/v1/admin";

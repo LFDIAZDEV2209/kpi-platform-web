@@ -43,7 +43,7 @@ export function UserStatusBadge({
   }
   return (
     <Badge variant="secondary" className="gap-1.5">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
       Activo
     </Badge>
   );

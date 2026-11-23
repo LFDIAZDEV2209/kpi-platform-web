@@ -8,6 +8,7 @@ import {
   writeSessionCookies,
 } from "@/lib/auth/cookies";
 import { refreshSession } from "@/lib/auth/refresh";
+import { loginUrlFor } from "@/lib/auth/reasons";
 import { loginPathFor, safeNextPath } from "@/lib/auth/redirect";
 import { parseAccessToken } from "@/lib/auth/token";
 import type { TokenResponse } from "@/types/api";
@@ -111,18 +112,35 @@ function redirectAfterLogin(request: NextRequest) {
   return NextResponse.redirect(new URL(next, request.url));
 }
 
+/**
+ * Sin sesión válida. `expired` = había refresh token pero el API lo rechazó (inactividad,
+ * vida absoluta, revocado o reutilizado): se limpian cookies y se informa el motivo en login.
+ * `/login` es público, así que la redirección no puede entrar en bucle.
+ */
 function denied(
   request: NextRequest,
   pathWithSearch: string,
-  clearCookies: boolean,
+  expired: boolean,
 ) {
-  const response = request.nextUrl.pathname.startsWith("/api/")
+  const isApi = request.nextUrl.pathname.startsWith("/api/");
+  const response = isApi
     ? NextResponse.json(
-        { title: "Sesión no válida", status: 401, code: "unauthenticated" },
+        {
+          title: expired ? "Tu sesión expiró" : "Sesión no válida",
+          status: 401,
+          code: expired ? "session_expired" : "unauthenticated",
+        },
         { status: 401 },
       )
-    : NextResponse.redirect(new URL(loginPathFor(pathWithSearch), request.url));
-  if (clearCookies) clearSessionCookies(response.cookies);
+    : NextResponse.redirect(
+        new URL(
+          expired
+            ? loginUrlFor("expired", safeNextPath(pathWithSearch))
+            : loginPathFor(pathWithSearch),
+          request.url,
+        ),
+      );
+  if (expired) clearSessionCookies(response.cookies);
   return response;
 }
 
