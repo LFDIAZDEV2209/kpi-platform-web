@@ -62,9 +62,9 @@ Primera vez con Playwright: `npx playwright install chromium`.
 ```
 src/
   app/
-    (auth)/            # login, register, forgot-password, reset-password
+    (auth)/            # login, request-access, forgot-password, reset-password
     (app)/             # shell autenticado: dashboard, settings/profile
-    api/auth/*         # Route Handlers BFF (login, logout, refresh, session, register,
+    api/auth/*         # Route Handlers BFF (login, logout, refresh, session, access-requests,
                        #   forgot-password, reset-password, change-password)
   proxy.ts             # gate de sesión + refresh de cookies (Next.js 16)
   instrumentation.ts   # valida el entorno al arrancar

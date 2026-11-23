@@ -38,28 +38,36 @@ const personName = (label: string) =>
     .min(1, { error: `Ingresa tu ${label}` })
     .max(100, { error: `El ${label} es demasiado largo` });
 
-/** Body que el BFF acepta y reenvía al API. */
-export const registerRequestSchema = z.object({
+export const ACCESS_REQUEST_MESSAGE_MAX = 1000;
+
+const optionalText = (max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, { error: `${label} admite máximo ${max} caracteres` })
+    .optional()
+    .transform((value) => (value ? value : undefined));
+
+/**
+ * Solicitud de acceso (anónima). El ERP no permite autoregistro: RRHH aprueba o crea la cuenta.
+ * Compartido por el formulario y por el BFF (`POST /api/auth/access-requests`).
+ */
+export const accessRequestSchema = z.object({
+  email,
   firstName: personName("nombre"),
   lastName: personName("apellido"),
-  email,
-  password: passwordPolicy,
+  companyName: optionalText(150, "La empresa"),
+  message: optionalText(ACCESS_REQUEST_MESSAGE_MAX, "El mensaje").pipe(
+    z
+      .string()
+      .refine((value) => !/<\s*[a-z!/][^>]*>/i.test(value), {
+        error: "El mensaje no puede contener HTML",
+      })
+      .optional(),
+  ),
 });
-export type RegisterRequest = z.infer<typeof registerRequestSchema>;
-
-/** Formulario de registro: añade confirmación y términos (solo cliente). */
-export const registerFormSchema = registerRequestSchema
-  .extend({
-    confirmPassword: z.string().min(1, { error: "Confirma tu contraseña" }),
-    acceptTerms: z.boolean().refine((value) => value, {
-      error: "Debes aceptar los términos y el aviso de privacidad",
-    }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ["confirmPassword"],
-    error: "Las contraseñas no coinciden",
-  });
-export type RegisterFormInput = z.infer<typeof registerFormSchema>;
+export type AccessRequestInput = z.input<typeof accessRequestSchema>;
+export type AccessRequest = z.output<typeof accessRequestSchema>;
 
 export const forgotPasswordSchema = z.object({ email });
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;

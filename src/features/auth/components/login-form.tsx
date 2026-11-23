@@ -123,12 +123,12 @@ export function LoginForm({ next }: LoginFormProps) {
         </Button>
 
         <p className="text-center text-sm text-muted-foreground">
-          ¿No tienes cuenta?{" "}
+          ¿No tienes acceso?{" "}
           <Link
-            href="/register"
+            href="/request-access"
             className="rounded-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            Crea una cuenta
+            Solicita acceso
           </Link>
         </p>
       </FieldGroup>

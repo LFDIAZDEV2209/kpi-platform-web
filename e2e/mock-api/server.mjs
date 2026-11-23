@@ -323,6 +323,23 @@ async function handle(req, res) {
   const path = url.pathname;
 
   if (path === "/health") return send(res, 200, { status: "ok" });
+
+  // Solicitud de acceso: anónima (sin bearer). Mismo 202 exista o no el correo.
+  if (req.method === "POST" && path === "/api/v1/auth/access-requests") {
+    const body = await readJson(req);
+    if (!body?.email || !body?.firstName || !body?.lastName) {
+      return send(res, 400, {
+        title: "Validation",
+        status: 400,
+        extensions: { code: "validation_error" },
+        errors: { email: ["Required"] },
+      });
+    }
+    if (String(body.email).startsWith("limite@")) {
+      return problem(res, 429, "rate_limited", "Too many requests");
+    }
+    return send(res, 202, { status: "received" });
+  }
   if (!req.headers.authorization?.startsWith("Bearer ")) {
     return problem(res, 401, "invalid_token", "Unauthorized");
   }

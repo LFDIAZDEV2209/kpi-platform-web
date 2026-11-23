@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 
-import {
-  loginSchema,
-  passwordPolicy,
-  registerFormSchema,
-} from "@/features/auth/schemas";
+import { loginSchema, passwordPolicy } from "@/features/auth/schemas";
 
 function messages(
   result: z.ZodSafeParseResult<unknown>,
@@ -57,52 +53,5 @@ describe("passwordPolicy", () => {
     expect(result.error?.issues.map((issue) => issue.message)).toContain(
       message,
     );
-  });
-});
-
-describe("registerFormSchema", () => {
-  const valid = {
-    firstName: "Ana",
-    lastName: "Pérez",
-    email: "ana@peoplenet.com",
-    password: "Str0ng!Pass",
-    confirmPassword: "Str0ng!Pass",
-    acceptTerms: true,
-  };
-
-  it("acepta un registro válido", () => {
-    expect(registerFormSchema.safeParse(valid).success).toBe(true);
-  });
-
-  it("exige que las contraseñas coincidan", () => {
-    const result = registerFormSchema.safeParse({
-      ...valid,
-      confirmPassword: "Otra!Pass1",
-    });
-    expect(messages(result).confirmPassword).toBe(
-      "Las contraseñas no coinciden",
-    );
-  });
-
-  it("exige aceptar términos", () => {
-    const result = registerFormSchema.safeParse({
-      ...valid,
-      acceptTerms: false,
-    });
-    expect(messages(result).acceptTerms).toBe(
-      "Debes aceptar los términos y el aviso de privacidad",
-    );
-  });
-
-  it("exige nombre y apellido", () => {
-    const result = registerFormSchema.safeParse({
-      ...valid,
-      firstName: " ",
-      lastName: "",
-    });
-    expect(messages(result)).toMatchObject({
-      firstName: "Ingresa tu nombre",
-      lastName: "Ingresa tu apellido",
-    });
   });
 });

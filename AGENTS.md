@@ -39,9 +39,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ```
 src/
   app/
-    (auth)/login|register|forgot-password|reset-password/page.tsx
+    (auth)/login|request-access|forgot-password|reset-password/page.tsx
     (app)/dashboard/page.tsx, (app)/settings/profile/page.tsx
-    api/auth/{login,logout,refresh,register,forgot-password,reset-password}/route.ts
+    api/auth/{login,logout,refresh,access-requests,forgot-password,reset-password,sessions}/route.ts
     layout.tsx, page.tsx, globals.css
   proxy.ts                        # gate de sesión + refresh de cookies
   components/
@@ -70,7 +70,8 @@ El backend está en `http://localhost:8080` (`API_URL`). El navegador **nunca** 
 
 Endpoints BFF (Route Handlers, same-origin):
 - `POST /api/auth/login` `{ email, password }` → llama `POST {API}/api/v1/auth/login`, guarda cookies y devuelve el usuario.
-- `POST /api/auth/register`, `/forgot-password`, `/reset-password` → proxies finos.
+- `POST /api/auth/access-requests` (anónimo), `/forgot-password`, `/reset-password` → proxies finos.
+- **No hay autoregistro** (ERP): no crear flujos de alta por el propio usuario.
 - `POST /api/auth/logout` → revoca refresh en el API y borra cookies.
 - `POST /api/auth/refresh` → rota tokens; usado por `proxy.ts` y por el cliente ante 401.
 - `GET /api/auth/session` → usuario actual desde `/me` (o `null`).

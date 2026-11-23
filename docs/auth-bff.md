@@ -19,7 +19,7 @@ Contrato que implementa este repo contra `kpi-platform-api`. La fuente de verdad
 | Ruta | Método | Entrada | Salida |
 |---|---|---|---|
 | `/api/auth/login` | POST | `{ email, password }` | `200 { user }` · `401/403/423/429` ProblemDetails |
-| `/api/auth/register` | POST | `{ email, password, firstName, lastName }` | `201 { userId }` |
+| `/api/auth/access-requests` | POST (anónimo, CSRF) | `{ email, firstName, lastName, companyName?, message? }` | `202 { status: "received" }` (no revela si el correo existe) |
 | `/api/auth/logout` | POST | — | `204` |
 | `/api/auth/refresh` | POST | — | `200 { user }` · `401` |
 | `/api/auth/session` | GET | — | `200 { user }` · `401` |
@@ -35,10 +35,12 @@ Los handlers no contienen lógica de negocio: validan con Zod, llaman al API, ma
 
 ## Protección de rutas
 
-- Públicas: `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, assets.
+- Públicas: `/`, `/login`, `/request-access`, `/forgot-password`, `/reset-password`, assets.
+- **Sin autoregistro**: `/register` y `POST /api/auth/register` se eliminaron; `/register` redirige (308)
+  a `/request-access`. Las cuentas las crea o aprueba administración/RRHH.
 - Protegidas: todo `(app)/*` (`/dashboard`, `/settings/*`).
 - `proxy.ts`:
-  1. Lee `kpi_at`; si el JWT no expiró (margen 30 s) → continúa. En `/login`/`/register` → `/dashboard`.
+  1. Lee `kpi_at`; si el JWT no expiró (margen 30 s) → continúa. En `/login`/`/request-access` → `/dashboard`.
   2. Si expiró y hay `kpi_rt` → `refreshSession()` (lib compartida con `/api/auth/refresh`, deduplicada),
      escribe las cookies nuevas en la respuesta y en la cabecera `Cookie` del request en curso.
   3. Si el API rechaza el refresh → borra cookies y redirige a `/login?next=<path>`. Si el API está

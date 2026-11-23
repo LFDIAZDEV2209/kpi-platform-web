@@ -41,7 +41,7 @@ export default async function HomePage() {
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link href="/register">Crear cuenta</Link>
+            <Link href="/request-access">Solicitar acceso</Link>
           </Button>
           <Button asChild>
             <Link href="/login">Iniciar sesión</Link>
@@ -79,7 +79,7 @@ export default async function HomePage() {
                 variant="outline"
                 className="h-12 rounded-xl px-6 text-base"
               >
-                <Link href="/register">Crear cuenta</Link>
+                <Link href="/request-access">Solicitar acceso</Link>
               </Button>
             </div>
           </div>

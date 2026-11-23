@@ -67,7 +67,7 @@ describe("apiFetch", () => {
     );
 
     const error = await captureError(
-      apiFetch("/api/v1/auth/register", {
+      apiFetch("/api/v1/admin/users", {
         method: "POST",
         body: {},
         schema: okSchema,

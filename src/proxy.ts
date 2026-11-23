@@ -19,12 +19,15 @@ const PATHNAME_HEADER = "x-kpi-pathname";
 const PUBLIC_PATHS: ReadonlySet<string> = new Set([
   "/",
   "/login",
-  "/register",
+  "/request-access",
   "/forgot-password",
   "/reset-password",
 ]);
 /** Rutas solo para invitados: un usuario autenticado se envía al dashboard. */
-const GUEST_ONLY_PATHS: ReadonlySet<string> = new Set(["/login", "/register"]);
+const GUEST_ONLY_PATHS: ReadonlySet<string> = new Set([
+  "/login",
+  "/request-access",
+]);
 
 /**
  * Gate de sesión optimista. La autorización real ocurre en el API; aquí solo se decide
@@ -38,6 +41,11 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   // Auth BFF y liveness (ALB/ECS) nunca pasan por el gate de sesión.
+  // El autoregistro se eliminó: enlaces antiguos a /register llevan a la solicitud de acceso.
+  if (pathname === "/register") {
+    return NextResponse.redirect(new URL("/request-access", request.url), 308);
+  }
+
   if (pathname.startsWith("/api/auth/") || pathname === "/api/health") {
     return NextResponse.next();
   }

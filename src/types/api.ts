@@ -26,8 +26,10 @@ export const tokenResponseSchema = z.object({
 });
 export type TokenResponse = z.infer<typeof tokenResponseSchema>;
 
-export const registerResponseSchema = z.object({ userId: z.string().min(1) });
-export type RegisterResponse = z.infer<typeof registerResponseSchema>;
+/** `POST /access-requests`: 202 sin revelar si el correo ya existe. */
+export const accessRequestAcceptedSchema = z.object({
+  status: z.literal("received"),
+});
 
 /** ProblemDetails (RFC 9457) con `extensions.code` aplanado o anidado. */
 export const problemDetailsSchema = z
