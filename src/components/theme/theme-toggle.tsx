@@ -9,12 +9,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 /**
  * Alterna claro/oscuro. Los iconos se muestran por CSS (`dark:`), así el HTML del servidor
  * coincide con el del cliente sin esperar al montaje.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
@@ -23,7 +24,8 @@ export function ThemeToggle() {
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-lg"
+          className={cn("rounded-xl", className)}
           onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
           aria-label="Cambiar tema claro u oscuro"
         >

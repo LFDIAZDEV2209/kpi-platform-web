@@ -8,7 +8,7 @@ export function UsersTableSkeleton() {
       <span className="sr-only">Cargando usuarios…</span>
       <div
         aria-hidden="true"
-        className="overflow-hidden rounded-xl border bg-card"
+        className="overflow-hidden rounded-2xl border bg-card shadow-soft"
       >
         <div className="flex h-10 items-center gap-4 border-b bg-muted/40 px-4">
           <Skeleton className="h-3 w-20" />

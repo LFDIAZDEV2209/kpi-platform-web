@@ -108,6 +108,15 @@ Contrato completo del API: `../kpi-platform-api/docs/auth.md` (solo lectura).
 - Dark mode con `next-themes` + tokens CSS (`globals.css`). No hardcodear colores hex en componentes.
 - Tipografía del preset shadcn (Geist). No añadir fuentes sin decisión.
 
+### Marca PeopleNet (tokens en `globals.css`)
+
+- `primary` azul de acción (botones, enlaces, foco) · `brand` azul profundo (superficies y acentos de texto)
+  · `highlight` amarillo **solo como acento** (chips, líneas, puntos), nunca botón primario.
+- Superficies de marca con la utilidad `bg-brand-surface` + texto `text-panel-foreground` / `text-panel-muted`.
+- Radios: controles `rounded-lg` (12px), tarjetas `rounded-xl`/`rounded-2xl`, hero `rounded-3xl`.
+  Sombras `shadow-soft` / `shadow-raised` (tintadas con navy, nunca negro).
+- Shell claro: sidebar blanca con ítem activo en pill azul; topbar blanca. Login: panel azul + card blanca.
+
 ### Iconos (regla obligatoria)
 
 - **Prohibido escribir `<svg>` a mano.** Iconografía exclusivamente con `lucide-react`
@@ -115,7 +124,8 @@ Contrato completo del API: `../kpi-platform-api/docs/auth.md` (solo lectura).
   con nombre accesible en el control que lo contiene.
 - ESLint lo bloquea (`no-restricted-syntax` sobre `JSXOpeningElement[name.name='svg']`) en `src/**`,
   excepto `src/components/ui/**` (código generado por shadcn). `tests/lint/icon-rule.test.ts` lo verifica.
-- Ilustraciones decorativas: composición de iconos Lucide o CSS (ver `features/auth/components/brand-trace.tsx`).
+- Marca e ilustraciones: PNG oficiales en `public/brand` y `public/illustrations` con `next/image`
+  (ver `components/layout/brand-mark.tsx`, `components/layout/empty-state.tsx`). Acentos geométricos en CSS.
 - Una segunda librería de iconos requiere ADR en `docs/adr/`.
 
 ## Comandos

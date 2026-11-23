@@ -63,7 +63,7 @@ export function ResetPasswordForm({
         <FormAlert tone="success" title="Contraseña actualizada">
           Ya puedes iniciar sesión con tu nueva contraseña.
         </FormAlert>
-        <Button asChild size="lg" className="h-10 w-full">
+        <Button asChild size="lg" className="h-11 w-full">
           <Link href="/login">Iniciar sesión</Link>
         </Button>
       </div>
@@ -94,7 +94,7 @@ export function ResetPasswordForm({
               type="email"
               inputMode="email"
               autoComplete="username"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -110,7 +110,7 @@ export function ResetPasswordForm({
               {...a11y}
               {...register("newPassword")}
               autoComplete="new-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -125,7 +125,7 @@ export function ResetPasswordForm({
               {...a11y}
               {...register("confirmPassword")}
               autoComplete="new-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -133,7 +133,7 @@ export function ResetPasswordForm({
         <Button
           type="submit"
           size="lg"
-          className="h-10 w-full"
+          className="h-11 w-full"
           disabled={isSubmitting}
         >
           {isSubmitting ? (

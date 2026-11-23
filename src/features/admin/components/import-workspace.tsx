@@ -41,8 +41,7 @@ const COLUMN_HELP: Record<(typeof IMPORT_COLUMNS)[number], string> = {
   email: "Correo único de la persona. Obligatorio.",
   first_name: "Nombre. Obligatorio.",
   last_name: "Apellido. Obligatorio.",
-  role:
-    "Un rol por fila: Employee, Manager o Administrator. Si se omite, se asigna Employee.",
+  role: "Un rol por fila: Employee, Manager o Administrator. Si se omite, se asigna Employee.",
 };
 
 /**
@@ -85,7 +84,7 @@ export function ImportWorkspace({ jobId }: { jobId: string | null }) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section
           aria-labelledby="upload-title"
-          className="rounded-xl border bg-card p-5 sm:p-6"
+          className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6"
         >
           <h2 id="upload-title" className="mb-4 text-base font-semibold">
             Subir archivo
@@ -99,7 +98,7 @@ export function ImportWorkspace({ jobId }: { jobId: string | null }) {
 
         <section
           aria-labelledby="format-title"
-          className="rounded-xl border bg-card p-5 sm:p-6"
+          className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6"
         >
           <h2 id="format-title" className="text-base font-semibold">
             Formato esperado

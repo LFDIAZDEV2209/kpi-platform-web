@@ -68,7 +68,7 @@ export function ForgotPasswordForm() {
               type="email"
               inputMode="email"
               autoComplete="email"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -76,7 +76,7 @@ export function ForgotPasswordForm() {
         <Button
           type="submit"
           size="lg"
-          className="h-10 w-full"
+          className="h-11 w-full"
           disabled={isSubmitting}
         >
           {isSubmitting ? (
@@ -92,7 +92,7 @@ export function ForgotPasswordForm() {
         <p className="text-center text-sm text-muted-foreground">
           <Link
             href="/login"
-            className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Volver a iniciar sesión
           </Link>

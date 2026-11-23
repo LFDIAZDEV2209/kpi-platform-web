@@ -49,7 +49,7 @@ export function UsersTable({
   caption,
 }: UsersTableProps) {
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
       <Table>
         <TableCaption className="sr-only">{caption}</TableCaption>
         <TableHeader className="bg-muted/40">

@@ -83,7 +83,7 @@ export function LoginForm({ next }: LoginFormProps) {
               type="email"
               inputMode="email"
               autoComplete="username"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -95,7 +95,7 @@ export function LoginForm({ next }: LoginFormProps) {
           labelAction={
             <Link
               href="/forgot-password"
-              className="rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               ¿Olvidaste tu contraseña?
             </Link>
@@ -106,12 +106,12 @@ export function LoginForm({ next }: LoginFormProps) {
               {...a11y}
               {...register("password")}
               autoComplete="current-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
 
-        <Button type="submit" size="lg" className="h-10 w-full" disabled={busy}>
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={busy}>
           {busy ? (
             <Loader2Icon aria-hidden="true" className="animate-spin" />
           ) : null}
@@ -126,7 +126,7 @@ export function LoginForm({ next }: LoginFormProps) {
           ¿No tienes cuenta?{" "}
           <Link
             href="/register"
-            className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Crea una cuenta
           </Link>

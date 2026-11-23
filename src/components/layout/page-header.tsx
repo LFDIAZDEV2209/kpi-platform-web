@@ -7,6 +7,7 @@ type PageHeaderProps = {
   actions?: ReactNode;
 };
 
+/** Encabezado de página: jerarquía fuerte (32–36px), sección en azul de marca y acciones a la derecha. */
 export function PageHeader({
   eyebrow,
   title,
@@ -14,23 +15,23 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex flex-col gap-1.5">
+    <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-2">
         {eyebrow ? (
-          <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">
-            {eyebrow}
-          </p>
+          <p className="text-sm font-semibold text-brand">{eyebrow}</p>
         ) : null}
-        <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-[1.75rem]">
+        <h1 className="text-[1.85rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2.25rem]">
           {title}
         </h1>
         {description ? (
-          <p className="max-w-prose text-sm text-muted-foreground">
+          <p className="max-w-2xl text-[0.95rem] text-muted-foreground text-pretty">
             {description}
           </p>
         ) : null}
       </div>
-      {actions ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="flex shrink-0 gap-2 sm:pb-1">{actions}</div>
+      ) : null}
     </div>
   );
 }

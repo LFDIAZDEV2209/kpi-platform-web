@@ -293,7 +293,7 @@ export function NotificationComposer({
           event.preventDefault();
           review();
         }}
-        className="flex flex-col gap-6 rounded-xl border bg-card p-5 sm:p-6"
+        className="flex flex-col gap-6 rounded-2xl border bg-card p-5 shadow-soft sm:p-6"
         aria-labelledby="composer-title"
       >
         <h2 id="composer-title" className="text-base font-semibold">
@@ -439,7 +439,7 @@ export function NotificationComposer({
         <h2 id="preview-title" className="text-base font-semibold">
           Vista previa
         </h2>
-        <div className="overflow-hidden rounded-xl border bg-card">
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
           <dl className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 border-b bg-muted/40 px-4 py-3 text-sm">
             <dt className="text-muted-foreground">De</dt>
             <dd className="truncate">{APP_NAME}</dd>

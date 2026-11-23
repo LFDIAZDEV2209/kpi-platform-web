@@ -4,16 +4,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design system PeopleNet (tarea 0003).
+ * Marca: azul profundo #0B4DA2 (brand), azul de acción #1E63D6 (primary), amarillo #F5C542 como
+ * acento (highlight, nunca botón primario), superficie #F6F8FC, texto navy #0B1F44.
+ * Los componentes usan solo tokens semánticos; no hay hex sueltos fuera de este archivo.
+ */
 @theme inline {
   --color-background: var(--background);
+  --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-panel: var(--panel);
+  --color-panel-deep: var(--panel-deep);
   --color-panel-foreground: var(--panel-foreground);
   --color-panel-muted: var(--panel-muted);
   --color-panel-line: var(--panel-line);
   --color-panel-signal: var(--panel-signal);
-  --color-foreground: var(--foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
@@ -46,6 +57,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Radios: 12px controles (lg), ~17px tarjetas (xl), ~22px superficies hero (2xl). */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,100 +65,138 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Sombras tintadas con el navy de marca, nunca negro puro. */
+  --shadow-soft:
+    0 1px 2px var(--shadow-tint), 0 10px 28px -18px var(--shadow-tint-strong);
+  --shadow-raised:
+    0 2px 4px var(--shadow-tint), 0 24px 48px -24px var(--shadow-tint-strong);
 }
 
 :root {
-  /* Papel cálido + tinta azul profunda: sobrio, legible, sin gradientes. */
-  --background: oklch(0.985 0.003 90);
-  --foreground: oklch(0.2 0.02 258);
+  --radius: 0.75rem;
+
+  --background: oklch(0.978 0.005 260);
+  --foreground: oklch(0.25 0.075 264);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 258);
+  --card-foreground: oklch(0.25 0.075 264);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 258);
-  --primary: oklch(0.27 0.045 258);
-  --primary-foreground: oklch(0.985 0.003 90);
-  --secondary: oklch(0.955 0.005 258);
-  --secondary-foreground: oklch(0.27 0.045 258);
-  --muted: oklch(0.955 0.005 258);
-  --muted-foreground: oklch(0.47 0.02 258);
-  --accent: oklch(0.945 0.012 175);
-  --accent-foreground: oklch(0.27 0.045 258);
-  --destructive: oklch(0.53 0.2 27);
-  --border: oklch(0.905 0.006 258);
-  --input: oklch(0.86 0.008 258);
-  --ring: oklch(0.55 0.11 178);
-  /* Señal de marca: verde azulado de instrumento. Uso decorativo, foco y estados activos. */
-  --brand: oklch(0.55 0.11 178);
-  --brand-foreground: oklch(0.99 0 0);
-  /* Panel de marca (auth) */
-  --panel: oklch(0.22 0.035 258);
-  --panel-foreground: oklch(0.96 0.006 258);
-  --panel-muted: oklch(0.76 0.02 258);
-  --panel-line: oklch(1 0 0 / 7%);
-  --panel-signal: oklch(0.78 0.12 175);
-  --chart-1: oklch(0.55 0.11 178);
-  --chart-2: oklch(0.27 0.045 258);
-  --chart-3: oklch(0.7 0.12 75);
-  --chart-4: oklch(0.6 0.08 258);
-  --chart-5: oklch(0.8 0.05 178);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.975 0.004 90);
-  --sidebar-foreground: oklch(0.2 0.02 258);
-  --sidebar-primary: oklch(0.27 0.045 258);
-  --sidebar-primary-foreground: oklch(0.985 0.003 90);
-  --sidebar-accent: oklch(0.94 0.008 258);
-  --sidebar-accent-foreground: oklch(0.2 0.02 258);
-  --sidebar-border: oklch(0.905 0.006 258);
-  --sidebar-ring: oklch(0.55 0.11 178);
+  --popover-foreground: oklch(0.25 0.075 264);
+
+  /* Azul de acción: botones primarios, enlaces, foco. Blanco encima ≈ 5.5:1. */
+  --primary: oklch(0.53 0.19 260);
+  --primary-foreground: oklch(0.99 0.003 260);
+  --secondary: oklch(0.955 0.012 260);
+  --secondary-foreground: oklch(0.25 0.075 264);
+  --muted: oklch(0.955 0.01 260);
+  --muted-foreground: oklch(0.49 0.04 262);
+  /* Tinte azul para hover/selección (shadcn `accent`). */
+  --accent: oklch(0.945 0.03 258);
+  --accent-foreground: oklch(0.3 0.1 262);
+  --destructive: oklch(0.55 0.21 27);
+  --success: oklch(0.56 0.13 155);
+  --warning: oklch(0.62 0.14 70);
+  --border: oklch(0.91 0.014 260);
+  --input: oklch(0.87 0.02 260);
+  --ring: oklch(0.53 0.19 260);
+
+  /* Azul PeopleNet profundo: superficies de marca, acentos de texto, ítem activo. */
+  --brand: oklch(0.44 0.15 259);
+  --brand-foreground: oklch(0.99 0.003 260);
+  /* Amarillo de acento: líneas, chips, puntos de señal. Texto encima: navy. */
+  --highlight: oklch(0.84 0.15 86);
+  --highlight-foreground: oklch(0.25 0.075 264);
+
+  /* Panel de marca (login, hero del dashboard). */
+  --panel: oklch(0.44 0.15 259);
+  --panel-deep: oklch(0.34 0.13 262);
+  --panel-foreground: oklch(0.985 0.005 260);
+  --panel-muted: oklch(0.88 0.035 255);
+  --panel-line: oklch(1 0 0 / 14%);
+  --panel-signal: oklch(0.84 0.15 86);
+
+  --shadow-tint: oklch(0.25 0.075 264 / 6%);
+  --shadow-tint-strong: oklch(0.25 0.075 264 / 22%);
+
+  --chart-1: oklch(0.53 0.19 260);
+  --chart-2: oklch(0.84 0.15 86);
+  --chart-3: oklch(0.62 0.14 70);
+  --chart-4: oklch(0.7 0.11 230);
+  --chart-5: oklch(0.44 0.15 259);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.32 0.06 264);
+  --sidebar-primary: oklch(0.44 0.15 259);
+  --sidebar-primary-foreground: oklch(0.99 0.003 260);
+  --sidebar-accent: oklch(0.945 0.03 258);
+  --sidebar-accent-foreground: oklch(0.36 0.14 260);
+  --sidebar-border: oklch(0.92 0.012 260);
+  --sidebar-ring: oklch(0.53 0.19 260);
 }
 
 .dark {
-  --background: oklch(0.165 0.018 258);
-  --foreground: oklch(0.95 0.006 258);
-  --card: oklch(0.2 0.022 258);
-  --card-foreground: oklch(0.95 0.006 258);
-  --popover: oklch(0.21 0.022 258);
-  --popover-foreground: oklch(0.95 0.006 258);
-  --primary: oklch(0.93 0.012 258);
-  --primary-foreground: oklch(0.2 0.03 258);
-  --secondary: oklch(0.26 0.022 258);
-  --secondary-foreground: oklch(0.95 0.006 258);
-  --muted: oklch(0.25 0.02 258);
-  --muted-foreground: oklch(0.72 0.018 258);
-  --accent: oklch(0.28 0.035 190);
-  --accent-foreground: oklch(0.95 0.006 258);
-  --destructive: oklch(0.7 0.17 25);
+  --background: oklch(0.18 0.045 264);
+  --foreground: oklch(0.965 0.008 260);
+  --card: oklch(0.225 0.055 263);
+  --card-foreground: oklch(0.965 0.008 260);
+  --popover: oklch(0.245 0.058 263);
+  --popover-foreground: oklch(0.965 0.008 260);
+
+  /* En oscuro el azul de acción se aclara y el texto encima pasa a navy (contraste AA). */
+  --primary: oklch(0.74 0.13 255);
+  --primary-foreground: oklch(0.18 0.045 264);
+  --secondary: oklch(0.28 0.055 263);
+  --secondary-foreground: oklch(0.965 0.008 260);
+  --muted: oklch(0.27 0.05 263);
+  --muted-foreground: oklch(0.77 0.035 258);
+  --accent: oklch(0.3 0.075 262);
+  --accent-foreground: oklch(0.965 0.008 260);
+  --destructive: oklch(0.7 0.18 25);
+  --success: oklch(0.74 0.14 155);
+  --warning: oklch(0.8 0.13 80);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.72 0.11 178);
-  --brand: oklch(0.72 0.11 178);
-  --brand-foreground: oklch(0.18 0.03 258);
-  --panel: oklch(0.135 0.02 258);
-  --panel-foreground: oklch(0.95 0.006 258);
-  --panel-muted: oklch(0.74 0.018 258);
-  --panel-line: oklch(1 0 0 / 6%);
-  --panel-signal: oklch(0.78 0.12 175);
-  --chart-1: oklch(0.72 0.11 178);
-  --chart-2: oklch(0.85 0.02 258);
-  --chart-3: oklch(0.78 0.12 75);
-  --chart-4: oklch(0.65 0.08 258);
-  --chart-5: oklch(0.5 0.06 178);
-  --sidebar: oklch(0.185 0.02 258);
-  --sidebar-foreground: oklch(0.95 0.006 258);
-  --sidebar-primary: oklch(0.72 0.11 178);
-  --sidebar-primary-foreground: oklch(0.18 0.03 258);
-  --sidebar-accent: oklch(0.25 0.022 258);
-  --sidebar-accent-foreground: oklch(0.95 0.006 258);
+  --ring: oklch(0.74 0.13 255);
+
+  --brand: oklch(0.76 0.12 255);
+  --brand-foreground: oklch(0.18 0.045 264);
+  --highlight: oklch(0.85 0.15 86);
+  --highlight-foreground: oklch(0.2 0.05 264);
+
+  --panel: oklch(0.32 0.11 261);
+  --panel-deep: oklch(0.24 0.08 263);
+  --panel-foreground: oklch(0.975 0.006 260);
+  --panel-muted: oklch(0.85 0.04 255);
+  --panel-line: oklch(1 0 0 / 10%);
+  --panel-signal: oklch(0.85 0.15 86);
+
+  --shadow-tint: oklch(0.08 0.03 264 / 30%);
+  --shadow-tint-strong: oklch(0.08 0.03 264 / 55%);
+
+  --chart-1: oklch(0.74 0.13 255);
+  --chart-2: oklch(0.85 0.15 86);
+  --chart-3: oklch(0.8 0.13 80);
+  --chart-4: oklch(0.7 0.1 230);
+  --chart-5: oklch(0.6 0.14 259);
+
+  --sidebar: oklch(0.205 0.05 264);
+  --sidebar-foreground: oklch(0.88 0.025 258);
+  --sidebar-primary: oklch(0.74 0.13 255);
+  --sidebar-primary-foreground: oklch(0.18 0.045 264);
+  --sidebar-accent: oklch(0.3 0.075 262);
+  --sidebar-accent-foreground: oklch(0.97 0.008 260);
   --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.72 0.11 178);
+  --sidebar-ring: oklch(0.74 0.13 255);
 }
 
-/* Retícula fina de instrumento para superficies de marca. */
-@utility bg-grid {
+/*
+ * Superficie de marca: azul profundo con luz difusa (no es un gradiente decorativo genérico:
+ * reproduce la iluminación del login legacy de PeopleNet). Texto encima: panel-foreground.
+ */
+@utility bg-brand-surface {
+  background-color: var(--panel);
   background-image:
-    linear-gradient(to right, var(--panel-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--panel-line) 1px, transparent 1px);
-  background-size: 2.5rem 2.5rem;
+    radial-gradient(120% 90% at 0% 0%, oklch(1 0 0 / 12%), transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, var(--panel-deep), transparent 70%);
 }
 
 @layer base {
@@ -158,11 +208,6 @@
   }
   html {
     @apply font-sans;
-  }
-}
-
-@layer base {
-  html {
     color-scheme: light;
   }
   html.dark {
@@ -170,6 +215,11 @@
   }
   :focus {
     scroll-margin-block: 5rem;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -183,24 +233,12 @@
   }
 }
 
-/* Barras que crecen al cargar (ilustración de marca). Reduced motion las deja completas. */
-@keyframes bar-grow {
-  from {
-    transform: scaleY(0);
-  }
-}
-@utility animate-bar {
-  animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 }
 @utility animate-rise {
-  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

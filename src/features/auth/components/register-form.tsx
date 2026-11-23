@@ -98,7 +98,7 @@ export function RegisterForm() {
             minutos, revisa la carpeta de spam.
           </p>
         </div>
-        <Button asChild size="lg" className="h-10 w-full">
+        <Button asChild size="lg" className="h-11 w-full">
           <Link href="/login">Ir a iniciar sesión</Link>
         </Button>
       </div>
@@ -125,7 +125,7 @@ export function RegisterForm() {
                 {...a11y}
                 {...register("firstName")}
                 autoComplete="given-name"
-                className="h-10"
+                className="h-11"
               />
             )}
           </FormField>
@@ -139,7 +139,7 @@ export function RegisterForm() {
                 {...a11y}
                 {...register("lastName")}
                 autoComplete="family-name"
-                className="h-10"
+                className="h-11"
               />
             )}
           </FormField>
@@ -157,7 +157,7 @@ export function RegisterForm() {
               type="email"
               inputMode="email"
               autoComplete="email"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -173,7 +173,7 @@ export function RegisterForm() {
               {...a11y}
               {...register("password")}
               autoComplete="new-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -188,7 +188,7 @@ export function RegisterForm() {
               {...a11y}
               {...register("confirmPassword")}
               autoComplete="new-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -233,7 +233,7 @@ export function RegisterForm() {
         <Button
           type="submit"
           size="lg"
-          className="h-10 w-full"
+          className="h-11 w-full"
           disabled={isSubmitting}
         >
           {isSubmitting ? (
@@ -246,7 +246,7 @@ export function RegisterForm() {
           ¿Ya tienes cuenta?{" "}
           <Link
             href="/login"
-            className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Inicia sesión
           </Link>

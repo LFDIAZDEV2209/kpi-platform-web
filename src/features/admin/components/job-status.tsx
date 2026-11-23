@@ -90,7 +90,7 @@ export function JobProgressCard({
   return (
     <section
       aria-labelledby="job-progress-title"
-      className="rounded-xl border bg-card p-5 sm:p-6"
+      className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col gap-1">

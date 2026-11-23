@@ -1,26 +1,31 @@
-import { ArrowRightIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  ChartLineIcon,
+  ClipboardCheckIcon,
+  TargetIcon,
+} from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BrandMark } from "@/components/layout/brand-mark";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { BrandTrace } from "@/features/auth/components/brand-trace";
 import { getSession } from "@/lib/auth/session";
 
 const PILLARS = [
   {
-    index: "01",
+    icon: TargetIcon,
     title: "Define",
     body: "Indicadores con meta, responsable y periodo.",
   },
   {
-    index: "02",
+    icon: ChartLineIcon,
     title: "Mide",
     body: "Avance capturado y validado en un solo lugar.",
   },
   {
-    index: "03",
+    icon: ClipboardCheckIcon,
     title: "Decide",
     body: "Evaluaciones y reportes con evidencia trazable.",
   },
@@ -31,8 +36,8 @@ export default async function HomePage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <BrandMark />
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+        <BrandMark priority />
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <Button asChild variant="ghost" className="hidden sm:inline-flex">
@@ -45,54 +50,76 @@ export default async function HomePage() {
       </header>
 
       <main id="main" className="flex flex-1 flex-col">
-        <section className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:py-20">
+        <section className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14 lg:py-16">
           <div className="animate-rise flex flex-col gap-7">
-            <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
-              Gestión de desempeño · PeopleNet
-            </p>
-            <h1 className="max-w-xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
-              Indicadores claros para equipos que rinden cuentas.
+            <span className="w-fit rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-highlight-foreground">
+              Gestión del desempeño · PeopleNet
+            </span>
+            <h1 className="max-w-xl text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.04em] sm:text-6xl">
+              Tus metas. <span className="text-primary">Todo más claro.</span>
             </h1>
-            <p className="max-w-lg text-base text-muted-foreground text-pretty sm:text-lg">
-              Centraliza objetivos, avance y evaluaciones en una plataforma
-              única, con criterios compartidos por toda la organización.
+            <p className="max-w-lg text-lg text-muted-foreground text-pretty">
+              Objetivos, avance y evaluaciones de tu organización en una sola
+              plataforma.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-11 px-5">
+              <Button
+                asChild
+                size="lg"
+                className="h-12 rounded-xl px-6 text-base"
+              >
                 <Link href="/login">
                   Iniciar sesión
                   <ArrowRightIcon aria-hidden="true" data-icon="inline-end" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-11 px-5">
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-12 rounded-xl px-6 text-base"
+              >
                 <Link href="/register">Crear cuenta</Link>
               </Button>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl bg-panel p-8 text-panel-foreground sm:p-10">
-            <div aria-hidden="true" className="bg-grid absolute inset-0" />
-            <div className="relative flex flex-col gap-10">
-              <BrandTrace />
-              <ol className="grid gap-5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                {PILLARS.map((pillar) => (
-                  <li key={pillar.index} className="flex flex-col gap-1.5">
-                    <span className="font-mono text-xs text-panel-signal tabular-nums">
-                      {pillar.index}
+          <div className="bg-brand-surface relative overflow-hidden rounded-3xl p-7 text-panel-foreground shadow-raised sm:p-9">
+            <Image
+              src="/illustrations/people-chain-white.png"
+              alt=""
+              width={2503}
+              height={2794}
+              sizes="200px"
+              className="pointer-events-none absolute -top-4 -right-6 w-44 opacity-20 sm:w-52"
+            />
+            <ul className="relative flex flex-col gap-6">
+              {PILLARS.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex items-start gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-panel-foreground/12 ring-1 ring-panel-foreground/15"
+                  >
+                    <Icon className="size-5" strokeWidth={1.75} />
+                  </span>
+                  <span className="flex flex-col gap-1 pt-0.5">
+                    <span className="text-lg font-semibold tracking-tight">
+                      {title}
                     </span>
-                    <span className="text-sm font-medium">{pillar.title}</span>
-                    <span className="text-sm text-panel-muted">
-                      {pillar.body}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                    <span className="text-sm text-panel-muted">{body}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div
+              aria-hidden="true"
+              className="relative mt-8 h-1 w-16 rounded-full bg-highlight"
+            />
           </div>
         </section>
       </main>
 
-      <footer className="mx-auto w-full max-w-6xl px-5 py-6 text-xs text-muted-foreground sm:px-8">
+      <footer className="mx-auto w-full max-w-7xl px-5 py-6 text-xs text-muted-foreground sm:px-8">
         © PeopleNet. Uso interno.
       </footer>
     </div>

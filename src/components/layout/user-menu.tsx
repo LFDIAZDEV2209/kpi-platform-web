@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { logout } from "@/features/auth/api";
+import { loginUrlFor } from "@/lib/auth/reasons";
 
 type UserMenuProps = {
   name: string;
@@ -48,7 +49,7 @@ export function UserMenu({ name, email }: UserMenuProps) {
         });
         return;
       }
-      router.replace("/login");
+      router.replace(loginUrlFor("logout"));
       router.refresh();
     });
   }
@@ -58,11 +59,11 @@ export function UserMenu({ name, email }: UserMenuProps) {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="h-9 gap-2 px-1.5"
+          className="h-11 gap-2.5 rounded-xl px-1.5 md:pr-3"
           aria-label={`Menú de usuario: ${displayName}`}
         >
-          <Avatar size="default">
-            <AvatarFallback className="bg-primary text-xs font-medium text-primary-foreground">
+          <Avatar size="lg" className="rounded-[10px] after:rounded-[10px]">
+            <AvatarFallback className="rounded-[10px] bg-brand text-xs font-semibold text-brand-foreground">
               {initialsOf(name, email)}
             </AvatarFallback>
           </Avatar>

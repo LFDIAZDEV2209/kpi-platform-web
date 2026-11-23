@@ -22,13 +22,7 @@ const timeFormatter = new Intl.DateTimeFormat("es-MX", {
   timeZoneName: "short",
 });
 
-function DataRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+function DataRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>

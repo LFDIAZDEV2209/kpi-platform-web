@@ -30,6 +30,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    // Packs de skills vendorizados (no son código de la app).
+    ".agents/**",
+    ".claude/**",
   ]),
 ]);
 

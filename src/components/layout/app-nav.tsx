@@ -27,12 +27,12 @@ type NavListProps = AppNavProps & {
 };
 
 const itemBase =
-  "group flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/50";
+  "group flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/50";
 
 function NavList({ items, label, onNavigate, current }: NavListProps) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="px-2.5 pb-1 font-mono text-[0.68rem] tracking-[0.16em] text-muted-foreground uppercase">
+      <p className="px-3 pb-1.5 text-xs font-semibold text-muted-foreground">
         {label}
       </p>
       <ul className="flex flex-col gap-0.5">
@@ -50,14 +50,14 @@ function NavList({ items, label, onNavigate, current }: NavListProps) {
                 >
                   <Icon
                     aria-hidden="true"
-                    className="size-4 shrink-0 opacity-70"
+                    className="size-[1.1rem] shrink-0 opacity-70"
                   />
                   <span className="flex-1">{item.label}</span>
                   <Badge
-                    variant="outline"
-                    className="h-5 px-1.5 text-[0.65rem] font-normal text-muted-foreground"
+                    variant="secondary"
+                    className="h-5 rounded-md px-1.5 text-xs font-medium text-muted-foreground"
                   >
-                    Próximamente
+                    Pronto
                   </Badge>
                 </span>
               </li>
@@ -74,14 +74,11 @@ function NavList({ items, label, onNavigate, current }: NavListProps) {
                   itemBase,
                   "relative",
                   active
-                    ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-brand"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
+                    ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-soft"
+                    : "font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                 )}
               >
-                <Icon
-                  aria-hidden="true"
-                  className={cn("size-4 shrink-0", active && "text-brand")}
-                />
+                <Icon aria-hidden="true" className="size-[1.1rem] shrink-0" />
                 {item.label}
               </Link>
             </li>
@@ -105,7 +102,7 @@ export function AppNav({
   ]);
 
   return (
-    <nav aria-label="Principal" className="flex flex-col gap-7">
+    <nav aria-label="Principal" className="flex flex-col gap-6">
       <NavList
         items={PRIMARY_NAV}
         label="Plataforma"

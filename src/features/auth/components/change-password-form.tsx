@@ -86,7 +86,7 @@ export function ChangePasswordForm() {
               {...a11y}
               {...register("currentPassword")}
               autoComplete="current-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -102,7 +102,7 @@ export function ChangePasswordForm() {
               {...a11y}
               {...register("newPassword")}
               autoComplete="new-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -117,7 +117,7 @@ export function ChangePasswordForm() {
               {...a11y}
               {...register("confirmPassword")}
               autoComplete="new-password"
-              className="h-10"
+              className="h-11"
             />
           )}
         </FormField>
@@ -126,7 +126,7 @@ export function ChangePasswordForm() {
           <Button
             type="submit"
             size="lg"
-            className="h-10 w-full sm:w-auto"
+            className="h-11 w-full sm:w-auto"
             disabled={isSubmitting}
           >
             {isSubmitting ? (

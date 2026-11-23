@@ -107,7 +107,7 @@ export function ImportErrorsTable({
       ) : (
         <>
           <div
-            className="overflow-hidden rounded-xl border bg-card"
+            className="overflow-hidden rounded-2xl border bg-card shadow-soft"
             aria-busy={query.isFetching}
           >
             <Table>
