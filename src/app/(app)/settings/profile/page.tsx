@@ -74,7 +74,9 @@ export default async function ProfilePage() {
                 )}
               </DataRow>
               <DataRow label="Permisos">
-                {session.permissions.length ? (
+                {session.permissions.includes("*") ? (
+                  <Badge variant="secondary">Acceso total</Badge>
+                ) : session.permissions.length ? (
                   <ul className="flex flex-wrap gap-1.5">
                     {session.permissions.map((permission) => (
                       <li key={permission}>

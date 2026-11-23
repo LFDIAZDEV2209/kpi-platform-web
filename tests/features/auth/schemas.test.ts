@@ -47,7 +47,7 @@ describe("passwordPolicy", () => {
   });
 
   it.each([
-    ["corta", "S0!a", "Mínimo 8 caracteres"],
+    ["corta", "S0!a", "Mínimo 10 caracteres"],
     ["sin mayúscula", "str0ng!pass", "Incluye al menos una mayúscula"],
     ["sin número", "Strong!Pass", "Incluye al menos un número"],
     ["sin símbolo", "Str0ngPass", "Incluye al menos un símbolo"],

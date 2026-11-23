@@ -93,7 +93,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </header>
         <main
           id="main"
-          className="flex flex-1 items-center justify-center px-5 pt-4 pb-16 sm:px-8"
+          className="flex flex-1 items-start justify-center px-5 pt-10 pb-16 sm:px-8 lg:items-center lg:pt-4"
         >
           <div className="animate-rise w-full max-w-[25rem]">{children}</div>
         </main>

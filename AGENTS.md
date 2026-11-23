@@ -141,7 +141,10 @@ Variables (`.env.local`, ignorado por git; `.env.example` versionado):
 
 - **No** modificar `../kpi-management-plataform/`, `../kpis-ms/` ni otros repos.
 - **No** `git push`, **no** reescribir historia.
-- **No** instalar librerías de UI alternativas (MUI, Chakra, Ant). shadcn/ui es la base.
+- No instales librerías de UI alternativas (MUI, Chakra, Ant). shadcn/ui es la base.
+- El paquete `shadcn` es **devDependency obligatoria**: `globals.css` importa `shadcn/tailwind.css`
+  (tokens del preset). Añade componentes con `npx shadcn@latest add <name>`; no lo borres del `package.json`.
+- Vitest: la config es `vitest.config.mts` (ESM). No la renombres a `.ts` sin declarar `"type": "module"`.
 - **No** crear servidores en primer plano que bloqueen la sesión: usar `npm run dev` en background solo si hace falta.
 - **No** cambiar `next.config.ts` sin justificarlo (React Compiler y Turbopack están activos).
 - Commit al terminar con mensaje convencional (`feat(auth): ...`).

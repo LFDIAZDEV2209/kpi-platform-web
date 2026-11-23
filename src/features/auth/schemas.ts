@@ -13,12 +13,12 @@ const email = z
   .pipe(z.email({ error: "Ingresa un correo electrónico válido" }));
 
 export const PASSWORD_HINT =
-  "Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.";
+  "Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.";
 
-/** Política alineada con ASP.NET Identity del API (ej. `Str0ng!Pass`). */
+/** Política alineada con ASP.NET Identity del API (ej. `Str0ng!Passw0rd`). */
 export const passwordPolicy = z
   .string()
-  .min(8, { error: "Mínimo 8 caracteres" })
+  .min(10, { error: "Mínimo 10 caracteres" })
   .max(128, { error: "Máximo 128 caracteres" })
   .regex(/[a-z]/, { error: "Incluye al menos una minúscula" })
   .regex(/[A-Z]/, { error: "Incluye al menos una mayúscula" })
