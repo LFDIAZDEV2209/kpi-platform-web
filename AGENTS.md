@@ -1,0 +1,147 @@
+# AGENTS.md — kpi-platform-web
+
+Frontend de la **Plataforma KPI (PeopleNet)**. Repositorio nuevo; reemplaza progresivamente a
+`kpi-management-plataform` (Angular 18). El repo legacy **no se toca** desde aquí.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## Stack (nov 2026)
+
+| Área | Tecnología |
+|---|---|
+| Framework | Next.js 16.4 (App Router, Turbopack, React Compiler) |
+| UI | React 19.3, TypeScript 5 estricto, Tailwind CSS v4, shadcn/ui (Radix) |
+| Estado servidor | TanStack Query v5 (solo cliente); Server Components para lectura inicial |
+| Formularios | react-hook-form + Zod |
+| Auth | BFF propio con Route Handlers + cookies HttpOnly (`jose` para verificar JWT) |
+| Tests | Vitest + Testing Library (unit) · Playwright (e2e) |
+| Calidad | ESLint 9 flat config, Prettier, `tsc --noEmit` |
+
+## Reglas de Next.js 16 (críticas)
+
+- El middleware se llama **`src/proxy.ts`** y exporta `proxy()` (no `middleware.ts`).
+- `cookies()`, `headers()`, `params` y `searchParams` son **async**: siempre `await`.
+- Server Components por defecto. `"use client"` solo para estado, efectos, eventos o APIs del navegador.
+- Datos: fetch en Server Components o Route Handlers. Nunca llamar al API desde el cliente con tokens.
+- Cache: usar `fetch` con `cache`/`revalidate` explícitos. No confiar en caching implícito.
+- Antes de escribir código de una API nueva, leer `node_modules/next/dist/docs/`.
+
+## Estructura
+
+```
+src/
+  app/
+    (auth)/login|register|forgot-password|reset-password/page.tsx
+    (app)/dashboard/page.tsx, (app)/settings/profile/page.tsx
+    api/auth/{login,logout,refresh,register,forgot-password,reset-password}/route.ts
+    layout.tsx, page.tsx, globals.css
+  proxy.ts                        # gate de sesión + refresh de cookies
+  components/
+    ui/                           # shadcn (generado; personalizar con tokens, no inline styles)
+    layout/                       # app shell: sidebar, topbar, user menu
+    theme/                        # theme provider/toggle
+  features/
+    auth/{components,hooks,schemas,api}.ts
+  lib/
+    api/client.ts                 # fetch tipado al backend + ProblemDetails
+    auth/{cookies,session,refresh}.ts
+    env.ts                        # validación de env con Zod
+  types/api.ts                    # contratos del API (alineados con docs del backend)
+tests/                            # Vitest
+e2e/                              # Playwright
+docs/
+  architecture.md
+  auth-bff.md                     # contrato BFF y cookies
+```
+
+Alias: `@/*` → `src/*`. Imports absolutos siempre que crucen carpetas.
+
+## Autenticación (BFF)
+
+El backend está en `http://localhost:8080` (`API_URL`). El navegador **nunca** ve tokens.
+
+Endpoints BFF (Route Handlers, same-origin):
+- `POST /api/auth/login` `{ email, password }` → llama `POST {API}/api/v1/auth/login`, guarda cookies y devuelve el usuario.
+- `POST /api/auth/register`, `/forgot-password`, `/reset-password` → proxies finos.
+- `POST /api/auth/logout` → revoca refresh en el API y borra cookies.
+- `POST /api/auth/refresh` → rota tokens; usado por `proxy.ts` y por el cliente ante 401.
+- `GET /api/auth/session` → usuario actual desde `/me` (o `null`).
+
+Cookies (HttpOnly, `SameSite=Lax`, `Secure` en prod, `Path=/`):
+- `kpi_at` access token (15 min, JWT)
+- `kpi_rt` refresh token (7 días, rotativo)
+Nunca `localStorage`, nunca `document.cookie` para tokens, nunca exponer el refresh al cliente.
+
+Reglas:
+- `proxy.ts` protege `(app)/*`: sin `kpi_at` ni `kpi_rt` → redirect a `/login?next=...`.
+- Si `kpi_at` expiró y hay `kpi_rt`, `proxy.ts` renueva contra el backend y reescribe cookies en la respuesta.
+- Fallo de refresh → limpiar cookies y redirigir a `/login`.
+- Mutaciones same-origin: validar `Origin`/`Sec-Fetch-Site` en los Route Handlers (CSRF).
+- Errores del API: ProblemDetails → mapear `extensions.code` a mensajes en español.
+
+Contrato completo del API: `../kpi-platform-api/docs/auth.md` (solo lectura).
+
+## Convenciones TypeScript
+
+- `strict: true`; prohibido `any` (usa `unknown` + Zod). Prohibido `as` para saltarse tipos.
+- Todo límite externo (env, respuestas API, formularios) se valida con Zod.
+- Componentes: function declarations, props tipadas, sin `React.FC`. Server Components no llevan hooks.
+- Nombres de archivo `kebab-case`; componentes `PascalCase`; hooks `use-*`.
+- Textos de UI en **español** (es-MX), tono profesional y directo. Fechas con `Intl`.
+- Fechas/números: formatear en servidor o con `Intl` consistente; nunca concatenar strings de fecha.
+
+## UI / UX (nivel producción)
+
+- Cargar skills `frontend-design`, `accessibility` y `modern-web-guidance` antes de diseñar pantallas.
+- WCAG 2.2 AA: focus visible, labels reales, contraste ≥ 4.5:1, navegación por teclado, `aria-*` solo cuando haga falta.
+- Mobile-first; breakpoints Tailwind. Probar 390px, 768px, 1280px.
+- Loading: skeletons, no spinners genéricos. Error: mensajes accionables + retry. Empty states diseñados.
+- Sin gradientes morados genéricos, sin cards flotantes sin jerarquía, sin emojis decorativos.
+- Dark mode con `next-themes` + tokens CSS (`globals.css`). No hardcodear colores hex en componentes.
+- Tipografía del preset shadcn (Geist). No añadir fuentes sin decisión.
+
+## Comandos
+
+```bash
+npm run dev          # http://localhost:3000
+npm run build        # build de producción (debe pasar sin warnings)
+npm run lint         # ESLint
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest (run)
+npm run test:watch   # Vitest watch
+npm run e2e          # Playwright (requiere API arriba o mocks)
+```
+
+Variables (`.env.local`, ignorado por git; `.env.example` versionado):
+`API_URL=http://localhost:8080`, `NEXT_PUBLIC_APP_NAME=KPI Platform`, `SESSION_SECRET` (≥32 bytes, solo para firmas locales si aplica).
+
+## Testing
+
+- Unit: schemas Zod, mapeo de errores, utilidades de sesión, componentes de formulario.
+- E2E: login feliz, credenciales inválidas, ruta protegida redirige, logout limpia sesión.
+- No mockear `next/headers` en tests de integración de Route Handlers salvo necesidad; preferir unit del núcleo.
+
+## Definition of Done
+
+1. `npm run lint`, `npm run typecheck` y `npm run build` sin errores.
+2. `npm test` verde. E2E mínimo del flujo de auth (si el API está disponible).
+3. Sin `any`, sin `console.log`, sin TODOs sin issue.
+4. Accesibilidad verificada con teclado y axe (sin violaciones críticas).
+5. Documentación actualizada si cambia el contrato BFF.
+
+## Guardrails
+
+- **No** modificar `../kpi-management-plataform/`, `../kpis-ms/` ni otros repos.
+- **No** `git push`, **no** reescribir historia.
+- **No** instalar librerías de UI alternativas (MUI, Chakra, Ant). shadcn/ui es la base.
+- **No** crear servidores en primer plano que bloqueen la sesión: usar `npm run dev` en background solo si hace falta.
+- **No** cambiar `next.config.ts` sin justificarlo (React Compiler y Turbopack están activos).
+- Commit al terminar con mensaje convencional (`feat(auth): ...`).

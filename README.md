@@ -1,0 +1,98 @@
+# KPI Platform Web
+
+Frontend de la Plataforma KPI de PeopleNet. **Next.js 16 (App Router)** con TypeScript estricto,
+Tailwind CSS v4, shadcn/ui y un BFF propio para autenticación con cookies HttpOnly.
+
+> Repositorio nuevo. Sustituye de forma incremental a `kpi-management-plataform` (Angular 18).
+> El repo legacy permanece intacto durante la migración.
+
+## Stack
+
+- Next.js 16.4 (App Router, Turbopack, React Compiler) · React 19
+- TypeScript 5 estricto · Tailwind CSS v4 · shadcn/ui (Radix)
+- react-hook-form + Zod · `jose` · `next-themes` · `sonner`
+- Vitest + Testing Library · Playwright
+
+## Requisitos
+
+- Node.js 24+
+- API en `http://localhost:8080` (repo [`kpi-platform-api`](../kpi-platform-api)) para el flujo real.
+  Los tests (unit y e2e) no lo necesitan.
+
+## Quickstart
+
+```bash
+cp .env.example .env.local
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Si falta o es inválida alguna variable, el servidor **no arranca** y muestra qué corregir
+(`src/instrumentation.ts` → `src/lib/env.ts`). Si el API no responde, las pantallas cargan y los
+formularios muestran "No pudimos conectar con el servidor".
+
+## Variables de entorno
+
+| Variable               | Obligatoria          | Ejemplo                 | Uso                                                                   |
+| ---------------------- | -------------------- | ----------------------- | --------------------------------------------------------------------- |
+| `API_URL`              | Sí                   | `http://localhost:8080` | Base del API. Solo servidor.                                          |
+| `NEXT_PUBLIC_APP_NAME` | Sí                   | `KPI Platform`          | Nombre visible del producto.                                          |
+| `SESSION_SECRET`       | Sí (≥ 32 caracteres) | —                       | Reservado para firmas locales del BFF. No se usa para el JWT del API. |
+
+`.env.local` está ignorado por git; `.env.example` es la plantilla versionada.
+
+## Scripts
+
+```bash
+npm run dev          # desarrollo (http://localhost:3000)
+npm run build        # build de producción
+npm run lint         # ESLint
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest (unit + componentes)
+npm run e2e          # Playwright; levanta `npm run dev` o reutiliza uno existente
+```
+
+Primera vez con Playwright: `npx playwright install chromium`.
+
+## Estructura
+
+```
+src/
+  app/
+    (auth)/            # login, register, forgot-password, reset-password
+    (app)/             # shell autenticado: dashboard, settings/profile
+    api/auth/*         # Route Handlers BFF (login, logout, refresh, session, register,
+                       #   forgot-password, reset-password, change-password)
+  proxy.ts             # gate de sesión + refresh de cookies (Next.js 16)
+  instrumentation.ts   # valida el entorno al arrancar
+  components/
+    ui/                # shadcn (generado)
+    layout/            # sidebar, sheet móvil, topbar, menú de usuario, estados de error
+    theme/             # ThemeProvider + toggle
+  features/
+    auth/              # schemas Zod, cliente BFF, mensajes es-MX, formularios
+    dashboard/         # tarjetas KPI
+  lib/
+    api/               # apiFetch/apiSend + normalización ProblemDetails → ApiError
+    auth/              # cookies, token (decode/exp), sesión, refresh deduplicado, redirect seguro
+    bff/               # CSRF, validación de body y errores de Route Handlers
+    env.ts             # entorno validado con Zod (server-only)
+  types/api.ts         # contratos del API
+tests/                 # Vitest
+e2e/                   # Playwright (rutas BFF mockeadas con page.route)
+docs/                  # arquitectura, contrato BFF, ADRs, tareas
+```
+
+## Autenticación
+
+El navegador nunca ve tokens. El BFF guarda `kpi_at` y `kpi_rt` en cookies `HttpOnly`, renueva
+mediante rotación y protege `(app)/*` desde `proxy.ts` (y de nuevo en el layout del servidor).
+Detalle en [`docs/auth-bff.md`](docs/auth-bff.md) y contrato del API en
+[`../kpi-platform-api/docs/auth.md`](../kpi-platform-api/docs/auth.md).
+
+## Documentación
+
+- [`docs/architecture.md`](docs/architecture.md) — capas, render y decisiones.
+- [`docs/auth-bff.md`](docs/auth-bff.md) — cookies, endpoints BFF, CSRF y errores.
+- [`docs/adr/`](docs/adr) — decisiones de arquitectura.
+- [`AGENTS.md`](AGENTS.md) — reglas para agentes de código.

@@ -1,0 +1,82 @@
+# Integración de autenticación — BFF
+
+Contrato que implementa este repo contra `kpi-platform-api`. La fuente de verdad del API es
+`../kpi-platform-api/docs/auth.md`.
+
+## Cookies
+
+| Cookie | Contenido | Vida | Flags |
+|---|---|---|---|
+| `kpi_at` | Access JWT | 15 min | `HttpOnly`, `SameSite=Lax`, `Secure` en prod, `Path=/` |
+| `kpi_rt` | Refresh token opaco | 7 días | `HttpOnly`, `SameSite=Lax`, `Secure` en prod, `Path=/` |
+
+- `Max-Age` alineado con la expiración real (`expiresIn` del API para el access).
+- Al renovar, se reescriben **ambas** cookies (el refresh rota).
+- Logout borra ambas con `Max-Age=0` y llama al API para revocar.
+
+## Route Handlers
+
+| Ruta | Método | Entrada | Salida |
+|---|---|---|---|
+| `/api/auth/login` | POST | `{ email, password }` | `200 { user }` · `401/403/423/429` ProblemDetails |
+| `/api/auth/register` | POST | `{ email, password, firstName, lastName }` | `201 { userId }` |
+| `/api/auth/logout` | POST | — | `204` |
+| `/api/auth/refresh` | POST | — | `200 { user }` · `401` |
+| `/api/auth/session` | GET | — | `200 { user }` · `401` |
+| `/api/auth/forgot-password` | POST | `{ email }` | `202` |
+| `/api/auth/reset-password` | POST | `{ email, token, newPassword }` | `204` |
+| `/api/auth/change-password` | POST | `{ currentPassword, newPassword }` | `204` · `401` si el access expiró (el cliente renueva y reintenta una vez) |
+
+Errores de los handlers: `{ title, status, code, errors? }`. Validación del body con Zod → `400`
+con `code: "validation_error"` y `errors` por campo. Fallos de red/timeout del API → `503`/`504`
+(`network_error`/`timeout`). `refresh` no borra cookies ante `5xx` (fallo transitorio).
+
+Los handlers no contienen lógica de negocio: validan con Zod, llaman al API, mapean cookies y errores.
+
+## Protección de rutas
+
+- Públicas: `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, assets.
+- Protegidas: todo `(app)/*` (`/dashboard`, `/settings/*`).
+- `proxy.ts`:
+  1. Lee `kpi_at`; si el JWT no expiró (margen 30 s) → continúa. En `/login`/`/register` → `/dashboard`.
+  2. Si expiró y hay `kpi_rt` → `refreshSession()` (lib compartida con `/api/auth/refresh`, deduplicada),
+     escribe las cookies nuevas en la respuesta y en la cabecera `Cookie` del request en curso.
+  3. Si el API rechaza el refresh → borra cookies y redirige a `/login?next=<path>`. Si el API está
+     caído (`5xx`) redirige sin borrar cookies para permitir reintento.
+  4. Añade `x-kpi-pathname` al request para que `requireSession()` construya `?next=`.
+- Tras login, redirigir a `next` validado (solo rutas internas que empiecen por `/` y no `//`).
+
+## CSRF
+
+- Cookies `SameSite=Lax` + validación de `Origin` en POST de Route Handlers.
+- Helper `isSameOriginRequest` (`lib/bff/http.ts`): si hay `Sec-Fetch-Site` debe ser `same-origin`;
+  si no, `Origin` debe coincidir con `Host`/`X-Forwarded-Host`. Sin ninguna de las dos → `403 csrf_rejected`.
+- Excepción: `NODE_ENV=development` acepta `Origin` en localhost con otro puerto.
+- No usar `GET` para mutaciones.
+
+## Errores
+
+Normalización en `lib/api/client.ts`:
+
+```ts
+type ApiProblem = {
+  type?: string;
+  title: string;
+  status: number;
+  detail?: string;
+  code?: string;
+  errors?: Record<string, string[]>;
+};
+```
+
+Se aceptan `code` en la raíz o en `extensions.code`; si falta o es desconocido se deriva del status.
+Las claves de `errors` se normalizan a camelCase (`Email`/`$.email` → `email`).
+
+Mapeo de `code` a mensajes es-MX en `features/auth/messages.ts`. Nunca mostrar `detail` crudo del backend.
+
+## Testing
+
+- Unit: `session.ts` (parseo de exp, refresh), `client.ts` (ProblemDetails), schemas.
+- E2E (`e2e/auth.spec.ts`, sin backend: `page.route` sobre las rutas BFF + cookie `kpi_at` de prueba):
+  login válido, login inválido, acceso sin sesión, invitado-solo con sesión, navegación por teclado del shell.
+  Pendiente: logout e2e contra API real.
