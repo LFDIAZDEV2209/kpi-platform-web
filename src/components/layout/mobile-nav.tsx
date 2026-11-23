@@ -4,6 +4,7 @@ import { MenuIcon } from "lucide-react";
 import { useState } from "react";
 
 import { AppNav } from "@/components/layout/app-nav";
+import type { AdminCapabilities } from "@/lib/auth/permissions";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,11 @@ import {
 } from "@/components/ui/sheet";
 
 /** Navegación en sheet para pantallas < lg. Radix gestiona foco, Escape y aria-modal. */
-export function MobileNav() {
+export function MobileNav({
+  capabilities,
+}: {
+  capabilities: AdminCapabilities;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -46,7 +51,10 @@ export function MobileNav() {
           </SheetDescription>
         </SheetHeader>
         <div className="overflow-y-auto px-5 pb-6">
-          <AppNav onNavigate={() => setOpen(false)} />
+          <AppNav
+            capabilities={capabilities}
+            onNavigate={() => setOpen(false)}
+          />
         </div>
       </SheetContent>
     </Sheet>

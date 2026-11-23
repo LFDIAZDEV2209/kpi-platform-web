@@ -1,66 +1,69 @@
-/**
- * Ilustración decorativa del panel de marca: una serie que converge hacia la meta.
- * No representa datos reales; es `aria-hidden`.
- */
-const POINTS =
-  "0,168 40,158 80,163 120,140 160,147 200,121 240,129 280,99 320,106 360,80 400,87 440,64 472,60";
+import { cn } from "@/lib/utils";
 
-const TICKS = Array.from({ length: 13 }, (_, index) => index * 40);
+/**
+ * Ilustración decorativa del panel de marca: barras que convergen hacia la meta.
+ * Solo CSS (regla de iconos: sin <svg> a mano). No representa datos reales; es `aria-hidden`.
+ * Las alturas son clases estáticas para que Tailwind las genere.
+ */
+const BARS = [
+  "h-[22%]",
+  "h-[30%]",
+  "h-[26%]",
+  "h-[40%]",
+  "h-[36%]",
+  "h-[52%]",
+  "h-[47%]",
+  "h-[63%]",
+  "h-[58%]",
+  "h-[74%]",
+  "h-[70%]",
+  "h-[86%]",
+] as const;
+
+const DELAYS = [
+  "[animation-delay:0ms]",
+  "[animation-delay:40ms]",
+  "[animation-delay:80ms]",
+  "[animation-delay:120ms]",
+  "[animation-delay:160ms]",
+  "[animation-delay:200ms]",
+  "[animation-delay:240ms]",
+  "[animation-delay:280ms]",
+  "[animation-delay:320ms]",
+  "[animation-delay:360ms]",
+  "[animation-delay:400ms]",
+  "[animation-delay:440ms]",
+] as const;
 
 export function BrandTrace() {
   return (
-    <svg
-      viewBox="0 0 480 200"
-      aria-hidden="true"
-      className="w-full overflow-visible"
-      fill="none"
-    >
-      <line
-        x1="0"
-        y1="190"
-        x2="480"
-        y2="190"
-        className="stroke-panel-muted/40"
-        strokeWidth="1"
-      />
-      {TICKS.map((x) => (
-        <line
-          key={x}
-          x1={x}
-          y1="186"
-          x2={x}
-          y2="194"
-          className="stroke-panel-muted/40"
-          strokeWidth="1"
-        />
-      ))}
-      <line
-        x1="0"
-        y1="56"
-        x2="480"
-        y2="56"
-        className="stroke-panel-muted/60"
-        strokeWidth="1"
-        strokeDasharray="4 6"
-      />
-      <text
-        x="480"
-        y="46"
-        textAnchor="end"
-        className="fill-panel-muted font-mono text-[11px] tracking-[0.18em]"
-      >
+    <div aria-hidden="true" className="relative h-40 w-full">
+      {/* Línea de meta */}
+      <div className="absolute inset-x-0 top-[10%] border-t border-dashed border-panel-muted/60" />
+      <span className="absolute top-[10%] right-0 -translate-y-[130%] font-mono text-[11px] tracking-[0.18em] text-panel-muted">
         META
-      </text>
-      <polyline
-        points={POINTS}
-        pathLength={1}
-        className="animate-trace stroke-panel-signal"
-        strokeWidth="2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <circle cx="472" cy="60" r="9" className="fill-panel-signal/15" />
-      <circle cx="472" cy="60" r="3.5" className="fill-panel-signal" />
-    </svg>
+      </span>
+
+      {/* Serie */}
+      <div className="absolute inset-x-0 bottom-3 top-0 flex items-end gap-[3%] px-[1%]">
+        {BARS.map((height, index) => {
+          const last = index === BARS.length - 1;
+          return (
+            <div
+              key={height + index}
+              className={cn(
+                "animate-bar flex-1 origin-bottom rounded-t-[3px]",
+                height,
+                DELAYS[index],
+                last ? "bg-panel-signal" : "bg-panel-signal/25",
+              )}
+            />
+          );
+        })}
+      </div>
+
+      {/* Eje con marcas */}
+      <div className="absolute inset-x-0 bottom-0 h-3 border-t border-panel-muted/40 bg-[repeating-linear-gradient(to_right,var(--panel-line)_0,var(--panel-line)_1px,transparent_1px,transparent_8.333%)]" />
+    </div>
   );
 }

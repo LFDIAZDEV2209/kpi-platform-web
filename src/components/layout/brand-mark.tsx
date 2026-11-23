@@ -1,5 +1,7 @@
-import { cn } from "@/lib/utils";
+import { ChartNoAxesCombinedIcon } from "lucide-react";
+
 import { APP_NAME } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 type BrandMarkProps = {
   className?: string;
@@ -8,7 +10,7 @@ type BrandMarkProps = {
   tone?: "default" | "inverse";
 };
 
-/** Isotipo: tres barras ascendentes con punto de señal sobre la meta. */
+/** Isotipo: icono Lucide de tendencia sobre tile de tinta, con punto de señal de marca. */
 export function BrandMark({
   className,
   compact = false,
@@ -16,36 +18,18 @@ export function BrandMark({
 }: BrandMarkProps) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg
-        viewBox="0 0 32 32"
+      <span
         aria-hidden="true"
         className={cn(
-          "size-8 shrink-0 rounded-md",
+          "relative flex size-8 shrink-0 items-center justify-center rounded-md",
           tone === "inverse"
             ? "bg-panel-foreground text-panel"
             : "bg-primary text-primary-foreground",
         )}
       >
-        <rect x="8" y="17" width="3.5" height="7" rx="1" fill="currentColor" />
-        <rect
-          x="14.25"
-          y="13"
-          width="3.5"
-          height="11"
-          rx="1"
-          fill="currentColor"
-        />
-        <rect
-          x="20.5"
-          y="9.5"
-          width="3.5"
-          height="14.5"
-          rx="1"
-          fill="currentColor"
-          opacity="0.55"
-        />
-        <circle cx="22.25" cy="6.75" r="1.75" className="fill-brand" />
-      </svg>
+        <ChartNoAxesCombinedIcon className="size-[1.1rem]" strokeWidth={2.25} />
+        <span className="absolute top-1 right-1 size-1.5 rounded-full bg-brand" />
+      </span>
       <span
         className={cn(
           "text-[0.95rem] font-semibold tracking-tight",

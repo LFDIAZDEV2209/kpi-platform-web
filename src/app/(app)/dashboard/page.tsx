@@ -1,5 +1,6 @@
 import {
   CalendarClockIcon,
+  ChartColumnIncreasingIcon,
   FileTextIcon,
   GaugeIcon,
   TargetIcon,
@@ -8,6 +9,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { KpiCard } from "@/features/dashboard/components/kpi-card";
@@ -68,79 +70,21 @@ export default async function DashboardPage() {
         </ul>
       </section>
 
-      <section
-        aria-labelledby="empty-heading"
-        className="mt-8 flex flex-col items-center gap-5 rounded-xl border border-dashed px-6 py-14 text-center"
-      >
-        <svg
-          viewBox="0 0 120 48"
-          aria-hidden="true"
-          className="h-12 w-30 text-muted-foreground/50"
-          fill="none"
-        >
-          <line x1="0" y1="44" x2="120" y2="44" stroke="currentColor" />
-          <line
-            x1="0"
-            y1="14"
-            x2="120"
-            y2="14"
-            stroke="currentColor"
-            strokeDasharray="3 5"
-          />
-          <rect
-            x="14"
-            y="30"
-            width="12"
-            height="14"
-            rx="2"
-            fill="currentColor"
-            opacity="0.35"
-          />
-          <rect
-            x="36"
-            y="24"
-            width="12"
-            height="20"
-            rx="2"
-            fill="currentColor"
-            opacity="0.35"
-          />
-          <rect
-            x="58"
-            y="34"
-            width="12"
-            height="10"
-            rx="2"
-            fill="currentColor"
-            opacity="0.35"
-          />
-          <rect
-            x="80"
-            y="20"
-            width="12"
-            height="24"
-            rx="2"
-            fill="currentColor"
-            opacity="0.35"
-          />
-          <circle cx="104" cy="14" r="3" className="fill-brand" />
-        </svg>
-        <div className="flex max-w-md flex-col gap-2">
-          <h2 id="empty-heading" className="text-base font-semibold">
-            Aún no hay datos
-          </h2>
-          <p className="text-sm text-muted-foreground text-pretty">
-            Cuando tu organización registre indicadores y metas para este
-            periodo, aparecerán aquí con su avance. Mientras tanto, revisa que
-            tu perfil esté al día.
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/settings/profile">
-            <UserRoundIcon aria-hidden="true" />
-            Revisar mi perfil
-          </Link>
-        </Button>
+      <section aria-labelledby="empty-heading" className="mt-8">
+        <EmptyState
+          id="empty-heading"
+          icon={ChartColumnIncreasingIcon}
+          title="Aún no hay datos"
+          description="Cuando tu organización registre indicadores y metas para este periodo, aparecerán aquí con su avance. Mientras tanto, revisa que tu perfil esté al día."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/settings/profile">
+                <UserRoundIcon aria-hidden="true" />
+                Revisar mi perfil
+              </Link>
+            </Button>
+          }
+        />
       </section>
     </>
   );

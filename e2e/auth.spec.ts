@@ -1,37 +1,22 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
+import { signIn } from "./support/session";
+
 /**
- * Flujo de auth sin backend: se mockean las rutas BFF en el navegador con `page.route`.
- * El login simulado deja una cookie `kpi_at` con un JWT de prueba (el BFF solo decodifica
- * y verifica `exp`; la firma la valida el API real, que aquí no interviene).
+ * Flujo de auth: las rutas BFF de auth se mockean en el navegador con `page.route`.
+ * El login simulado deja una cookie `kpi_at` de prueba (helper compartido con tests/).
  */
 
-const BASE_URL = `http://localhost:${process.env.PORT ?? 3000}`;
+const AUTH_PERSONA = {
+  sub: "e2e-user",
+  email: "ana@peoplenet.com",
+  name: "Ana Pérez",
+  role: ["Employee"],
+  perm: ["profile.read"],
+};
 
-function fakeAccessToken(): string {
-  const encode = (value: unknown) =>
-    Buffer.from(JSON.stringify(value)).toString("base64url");
-  const payload = {
-    sub: "e2e-user",
-    email: "ana@peoplenet.com",
-    name: "Ana Pérez",
-    role: ["Employee"],
-    perm: ["profile.read"],
-    exp: Math.floor(Date.now() / 1000) + 900,
-  };
-  return `${encode({ alg: "HS256", typ: "JWT" })}.${encode(payload)}.e2e`;
-}
-
-async function setSessionCookie(context: BrowserContext) {
-  await context.addCookies([
-    {
-      name: "kpi_at",
-      value: fakeAccessToken(),
-      url: BASE_URL,
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
+function setSessionCookie(context: BrowserContext) {
+  return signIn(context, AUTH_PERSONA);
 }
 
 test.describe("autenticación", () => {

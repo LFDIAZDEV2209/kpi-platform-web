@@ -74,6 +74,30 @@ Las claves de `errors` se normalizan a camelCase (`Email`/`$.email` → `email`)
 
 Mapeo de `code` a mensajes es-MX en `features/auth/messages.ts`. Nunca mostrar `detail` crudo del backend.
 
+## Área admin (`/api/admin/*`)
+
+Base del API: `{API_URL}/api/v1/admin`. Todas las rutas pasan por `withAdmin` (`lib/bff/admin.ts`):
+CSRF en métodos mutantes → sesión vigente (`kpi_at`) → permiso (comodín `*` incluido) → bearer
+reenviado desde la cookie. Sin sesión → `401 unauthenticated`; sin permiso → `403 forbidden`. El API
+vuelve a autorizar cada llamada. Los ids de ruta se validan (`[A-Za-z0-9-]{1,64}`) antes de
+interpolarlos en la URL del API.
+
+| Ruta BFF | Método | Permiso | API | Respuesta |
+|---|---|---|---|---|
+| `/api/admin/users` | POST | `users.write` | `POST /users` | `201 { userId }` |
+| `/api/admin/users/[id]/reset-password` | POST | `users.write` | `POST /users/{id}/reset-password` | `202` |
+| `/api/admin/users/[id]/activate` | POST | `users.write` | `POST /users/{id}/activate` | `204` |
+| `/api/admin/users/[id]/deactivate` | POST | `users.write` | `POST /users/{id}/deactivate` | `204` · `409 last_administrator` |
+| `/api/admin/users/[id]/roles` | PUT | `users.write` | `PUT /users/{id}/roles` | `204` |
+
+Lecturas (`GET /users`, `GET /roles`) no pasan por el BFF: los Server Components llaman al API
+directamente con el bearer de la cookie (`lib/admin/api.ts`). Un `401` a mitad de render envía a
+`/login?next=`.
+
+Guardas de UI: `hasPermission(session, perm)` (`lib/auth/permissions.ts`, puro) y
+`requirePermission(perm)` (`lib/auth/guards.ts`, server-only, redirige a `/dashboard`).
+`app/(app)/admin/layout.tsx` exige `users.read` y muestra un 403 accesible si falta.
+
 ## Testing
 
 - Unit: `session.ts` (parseo de exp, refresh), `client.ts` (ProblemDetails), schemas.

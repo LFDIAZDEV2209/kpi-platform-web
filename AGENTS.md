@@ -108,6 +108,16 @@ Contrato completo del API: `../kpi-platform-api/docs/auth.md` (solo lectura).
 - Dark mode con `next-themes` + tokens CSS (`globals.css`). No hardcodear colores hex en componentes.
 - Tipografía del preset shadcn (Geist). No añadir fuentes sin decisión.
 
+### Iconos (regla obligatoria)
+
+- **Prohibido escribir `<svg>` a mano.** Iconografía exclusivamente con `lucide-react`
+  (`import { XIcon } from "lucide-react"`), siempre con `aria-hidden="true"` si es decorativo o
+  con nombre accesible en el control que lo contiene.
+- ESLint lo bloquea (`no-restricted-syntax` sobre `JSXOpeningElement[name.name='svg']`) en `src/**`,
+  excepto `src/components/ui/**` (código generado por shadcn). `tests/lint/icon-rule.test.ts` lo verifica.
+- Ilustraciones decorativas: composición de iconos Lucide o CSS (ver `features/auth/components/brand-trace.tsx`).
+- Una segunda librería de iconos requiere ADR en `docs/adr/`.
+
 ## Comandos
 
 ```bash

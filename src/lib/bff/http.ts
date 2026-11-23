@@ -62,6 +62,14 @@ export function unauthenticated(): NextResponse<BffError> {
   });
 }
 
+export function invalidUserId(): NextResponse<BffError> {
+  return errorResponse({
+    title: "Identificador inválido",
+    status: 400,
+    code: "validation_error",
+  });
+}
+
 /** Mapea cualquier error a la respuesta pública. Nunca expone `detail` ni trazas. */
 export function toErrorResponse(error: unknown): NextResponse<BffError> {
   if (error instanceof ApiError) {

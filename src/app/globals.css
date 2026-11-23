@@ -183,19 +183,15 @@
   }
 }
 
-/* Trazo que se dibuja al cargar (usa pathLength="1"). Reduced motion lo deja completo. */
-@keyframes trace-draw {
-  to {
-    stroke-dashoffset: 0;
+/* Barras que crecen al cargar (ilustración de marca). Reduced motion las deja completas. */
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
   }
 }
-@utility animate-trace {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: trace-draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+@utility animate-bar {
+  animation: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   @media (prefers-reduced-motion: reduce) {
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
     animation: none;
   }
 }

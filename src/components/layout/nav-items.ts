@@ -1,12 +1,17 @@
 import {
   ClipboardCheckIcon,
   FileTextIcon,
+  FileUpIcon,
   LayoutDashboardIcon,
+  MailIcon,
   TargetIcon,
+  UserCogIcon,
   UserRoundIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
+
+import type { AdminCapabilities } from "@/lib/auth/permissions";
 
 export type NavItem = {
   label: string;
@@ -25,9 +30,64 @@ export const ACCOUNT_NAV: readonly NavItem[] = [
   { label: "Mi perfil", href: "/settings/profile", icon: UserRoundIcon },
 ];
 
+type AdminNavItem = NavItem & { requires: keyof AdminCapabilities };
+
+const ADMIN_NAV: readonly AdminNavItem[] = [
+  {
+    label: "Usuarios",
+    href: "/admin/users",
+    icon: UserCogIcon,
+    requires: "canReadUsers",
+  },
+  {
+    label: "Importar",
+    disabled: true,
+    icon: FileUpIcon,
+    requires: "canImportUsers",
+  },
+  {
+    label: "Correos",
+    disabled: true,
+    icon: MailIcon,
+    requires: "canSendNotifications",
+  },
+];
+
+/** Ítems de administración visibles según permisos. Vacío = el grupo no se muestra. */
+export function adminNavFor(capabilities: AdminCapabilities): NavItem[] {
+  return ADMIN_NAV.filter((item) => capabilities[item.requires]);
+}
+
+/**
+ * Ítem activo por prefijo más largo: en `/admin/users/import` se marca "Importar",
+ * no "Usuarios".
+ */
+export function activeHref(
+  pathname: string,
+  items: readonly NavItem[],
+): string | null {
+  let best: string | null = null;
+  for (const item of items) {
+    if (!item.href) continue;
+    const matches =
+      pathname === item.href || pathname.startsWith(`${item.href}/`);
+    if (matches && (!best || item.href.length > best.length)) best = item.href;
+  }
+  return best;
+}
+
 /** Títulos de página para el topbar (ruta → [sección, título]). */
 export const PAGE_TITLES: Record<string, { section?: string; title: string }> =
   {
     "/dashboard": { title: "Dashboard" },
     "/settings/profile": { section: "Cuenta", title: "Mi perfil" },
+    "/admin/users": { section: "Administración", title: "Usuarios" },
+    "/admin/users/import": {
+      section: "Administración",
+      title: "Importar usuarios",
+    },
+    "/admin/notifications": {
+      section: "Administración",
+      title: "Correos masivos",
+    },
   };

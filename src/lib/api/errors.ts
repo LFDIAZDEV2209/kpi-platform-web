@@ -53,6 +53,10 @@ function codeFromStatus(status: number): ApiErrorCode {
       return "account_locked";
     case 429:
       return "rate_limited";
+    case 413:
+      return "payload_too_large";
+    case 415:
+      return "unsupported_media_type";
     default:
       return "unknown_error";
   }

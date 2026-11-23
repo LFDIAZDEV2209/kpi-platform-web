@@ -8,10 +8,7 @@ import {
   writeSessionCookies,
 } from "@/lib/auth/cookies";
 import { refreshSession } from "@/lib/auth/refresh";
-import {
-  loginPathFor,
-  safeNextPath,
-} from "@/lib/auth/redirect";
+import { loginPathFor, safeNextPath } from "@/lib/auth/redirect";
 import { parseAccessToken } from "@/lib/auth/token";
 import type { TokenResponse } from "@/types/api";
 
@@ -39,7 +36,10 @@ const GUEST_ONLY_PATHS: ReadonlySet<string> = new Set(["/login", "/register"]);
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  if (pathname.startsWith("/api/auth/")) return NextResponse.next();
+  // Auth BFF y liveness (ALB/ECS) nunca pasan por el gate de sesión.
+  if (pathname.startsWith("/api/auth/") || pathname === "/api/health") {
+    return NextResponse.next();
+  }
 
   const session = parseAccessToken(request.cookies.get(ACCESS_COOKIE)?.value);
   const isPublic = PUBLIC_PATHS.has(pathname);
@@ -108,9 +108,7 @@ function continueWith(
 
 function redirectAfterLogin(request: NextRequest) {
   const next = safeNextPath(request.nextUrl.searchParams.get("next"));
-  return NextResponse.redirect(
-    new URL(next, request.url),
-  );
+  return NextResponse.redirect(new URL(next, request.url));
 }
 
 function denied(

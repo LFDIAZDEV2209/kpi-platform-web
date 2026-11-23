@@ -49,7 +49,7 @@ npm run build        # build de producción
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
 npm test             # Vitest (unit + componentes)
-npm run e2e          # Playwright; levanta `npm run dev` o reutiliza uno existente
+npm run e2e          # Playwright: levanta mock del API (:4010) + next dev (:3100)
 ```
 
 Primera vez con Playwright: `npx playwright install chromium`.
@@ -79,7 +79,7 @@ src/
     env.ts             # entorno validado con Zod (server-only)
   types/api.ts         # contratos del API
 tests/                 # Vitest
-e2e/                   # Playwright (rutas BFF mockeadas con page.route)
+e2e/                   # Playwright (mock HTTP del API en e2e/mock-api + page.route para auth)
 docs/                  # arquitectura, contrato BFF, ADRs, tareas
 ```
 
@@ -89,6 +89,17 @@ El navegador nunca ve tokens. El BFF guarda `kpi_at` y `kpi_rt` en cookies `Http
 mediante rotación y protege `(app)/*` desde `proxy.ts` (y de nuevo en el layout del servidor).
 Detalle en [`docs/auth-bff.md`](docs/auth-bff.md) y contrato del API en
 [`../kpi-platform-api/docs/auth.md`](../kpi-platform-api/docs/auth.md).
+
+## Área de administración
+
+Disponible en `/admin` para cuentas con permisos de administración (el rol `Administrator` trae `*`).
+
+| Pantalla | Ruta | Permiso |
+|---|---|---|
+| Usuarios: listado, filtros, alta, roles, activar/desactivar, restablecer contraseña | `/admin/users` | `users.read` (ver) · `users.write` (acciones) |
+
+El grupo "Administración" del menú solo aparece con permisos. Sin `users.read`, `/admin/*` muestra un
+403. Rutas BFF y reglas en [`docs/auth-bff.md`](docs/auth-bff.md#área-admin-apiadmin).
 
 ## Documentación
 

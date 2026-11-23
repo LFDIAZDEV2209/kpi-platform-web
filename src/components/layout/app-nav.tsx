@@ -7,8 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import {
   ACCOUNT_NAV,
   PRIMARY_NAV,
+  activeHref,
+  adminNavFor,
   type NavItem,
 } from "@/components/layout/nav-items";
+import type { AdminCapabilities } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 
 type AppNavProps = {
@@ -16,16 +19,17 @@ type AppNavProps = {
   onNavigate?: () => void;
 };
 
+type NavListProps = AppNavProps & {
+  items: readonly NavItem[];
+  label: string;
+  /** href activo calculado sobre toda la navegación (prefijo más largo). */
+  current: string | null;
+};
+
 const itemBase =
   "group flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/50";
 
-function NavList({
-  items,
-  label,
-  onNavigate,
-}: { items: readonly NavItem[]; label: string } & AppNavProps) {
-  const pathname = usePathname();
-
+function NavList({ items, label, onNavigate, current }: NavListProps) {
   return (
     <div className="flex flex-col gap-1">
       <p className="px-2.5 pb-1 font-mono text-[0.68rem] tracking-[0.16em] text-muted-foreground uppercase">
@@ -44,7 +48,10 @@ function NavList({
                     "cursor-not-allowed text-muted-foreground",
                   )}
                 >
-                  <Icon aria-hidden="true" className="size-4 shrink-0 opacity-70" />
+                  <Icon
+                    aria-hidden="true"
+                    className="size-4 shrink-0 opacity-70"
+                  />
                   <span className="flex-1">{item.label}</span>
                   <Badge
                     variant="outline"
@@ -56,8 +63,7 @@ function NavList({
               </li>
             );
           }
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = item.href === current;
           return (
             <li key={item.label}>
               <Link
@@ -74,7 +80,7 @@ function NavList({
               >
                 <Icon
                   aria-hidden="true"
-                  className={cn("size-4", active && "text-brand")}
+                  className={cn("size-4 shrink-0", active && "text-brand")}
                 />
                 {item.label}
               </Link>
@@ -86,11 +92,40 @@ function NavList({
   );
 }
 
-export function AppNav({ onNavigate }: AppNavProps) {
+export function AppNav({
+  onNavigate,
+  capabilities,
+}: AppNavProps & { capabilities: AdminCapabilities }) {
+  const pathname = usePathname();
+  const adminItems = adminNavFor(capabilities);
+  const current = activeHref(pathname, [
+    ...PRIMARY_NAV,
+    ...adminItems,
+    ...ACCOUNT_NAV,
+  ]);
+
   return (
     <nav aria-label="Principal" className="flex flex-col gap-7">
-      <NavList items={PRIMARY_NAV} label="Plataforma" onNavigate={onNavigate} />
-      <NavList items={ACCOUNT_NAV} label="Cuenta" onNavigate={onNavigate} />
+      <NavList
+        items={PRIMARY_NAV}
+        label="Plataforma"
+        onNavigate={onNavigate}
+        current={current}
+      />
+      {adminItems.length > 0 ? (
+        <NavList
+          items={adminItems}
+          label="Administración"
+          onNavigate={onNavigate}
+          current={current}
+        />
+      ) : null}
+      <NavList
+        items={ACCOUNT_NAV}
+        label="Cuenta"
+        onNavigate={onNavigate}
+        current={current}
+      />
     </nav>
   );
 }
