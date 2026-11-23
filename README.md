@@ -101,11 +101,19 @@ Disponible en `/admin` para cuentas con permisos de administración (el rol `Adm
 | Correos masivos (texto plano, por rol o hasta 1,000 personas) | `/admin/notifications` | `notifications.send` |
 
 Plantilla de importación: [`public/templates/plantilla-usuarios.csv`](public/templates/plantilla-usuarios.csv)
-(`email,firstName,lastName,roles`; varios roles separados por `;`).
+(`email,first_name,last_name,role`; un rol por fila, vacío = `Employee`).
 
 El grupo "Administración" del menú solo aparece con permisos. Cada sección exige el suyo
 (`users.read`, `users.import`, `notifications.send`); sin ninguno, `/admin/*` muestra un 403.
 Rutas BFF y reglas en [`docs/auth-bff.md`](docs/auth-bff.md#área-admin-apiadmin).
+
+## Despliegue
+
+- `Dockerfile` multi-stage con `output: "standalone"` de Next.js; runtime non-root en `node:24-alpine`.
+- Health del contenedor: `/api/health` (no toca base de datos).
+- CI en `.github/workflows/ci.yml` (lint, types, tests, build y e2e con Playwright).
+- Arquitectura AWS objetivo y decisión CI/CD: [`../docs/AWS-DEPLOYMENT.md`](../docs/AWS-DEPLOYMENT.md).
+- `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` y `deploymentId` son obligatorios con más de una tarea en ECS.
 
 ## Documentación
 
