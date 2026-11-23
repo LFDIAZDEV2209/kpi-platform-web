@@ -22,27 +22,63 @@ describe("parseAccessToken", () => {
       name: "Ana Pérez",
       roles: ["Manager"],
       permissions: ["users.read", "kpis.read"],
+      tenantId: "",
+      tenantName: "",
       expiresAt: exp * 1000,
     });
   });
 
+  it("lee el tenant con claims cortos (tid/tname) o largos (tenantId/tenantName)", () => {
+    const short = parseAccessToken(
+      makeJwt({
+        ...baseClaims,
+        tid: "t-1",
+        tname: " PeopleNet ",
+        exp: nowSeconds(900),
+      }),
+    );
+    expect(short).toMatchObject({ tenantId: "t-1", tenantName: "PeopleNet" });
+    const long = parseAccessToken(
+      makeJwt({
+        ...baseClaims,
+        tenantId: "t-2",
+        tenantName: "Fombisol",
+        exp: nowSeconds(900),
+      }),
+    );
+    expect(long).toMatchObject({ tenantId: "t-2", tenantName: "Fombisol" });
+  });
+
   it("normaliza claims multivalor enviados como string único", () => {
     const session = parseAccessToken(
-      makeJwt({ ...baseClaims, role: "Employee", perm: "profile.read", exp: nowSeconds(900) }),
+      makeJwt({
+        ...baseClaims,
+        role: "Employee",
+        perm: "profile.read",
+        exp: nowSeconds(900),
+      }),
     );
     expect(session?.roles).toEqual(["Employee"]);
     expect(session?.permissions).toEqual(["profile.read"]);
   });
 
   it("acepta tokens sin role/perm como listas vacías", () => {
-    const claims = { sub: baseClaims.sub, email: baseClaims.email, name: baseClaims.name };
-    const session = parseAccessToken(makeJwt({ ...claims, exp: nowSeconds(900) }));
+    const claims = {
+      sub: baseClaims.sub,
+      email: baseClaims.email,
+      name: baseClaims.name,
+    };
+    const session = parseAccessToken(
+      makeJwt({ ...claims, exp: nowSeconds(900) }),
+    );
     expect(session?.roles).toEqual([]);
     expect(session?.permissions).toEqual([]);
   });
 
   it("devuelve null si el token expiró", () => {
-    expect(parseAccessToken(makeJwt({ ...baseClaims, exp: nowSeconds(-1) }))).toBeNull();
+    expect(
+      parseAccessToken(makeJwt({ ...baseClaims, exp: nowSeconds(-1) })),
+    ).toBeNull();
   });
 
   it("trata como expirado un token dentro del margen de seguridad", () => {
@@ -61,7 +97,9 @@ describe("parseAccessToken", () => {
   });
 
   it("devuelve null si faltan claims obligatorios (sub/exp)", () => {
-    expect(parseAccessToken(makeJwt({ email: "x@y.com", exp: nowSeconds(900) }))).toBeNull();
+    expect(
+      parseAccessToken(makeJwt({ email: "x@y.com", exp: nowSeconds(900) })),
+    ).toBeNull();
     expect(parseAccessToken(makeJwt({ sub: "id" }))).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOutIcon, UserRoundIcon } from "lucide-react";
+import { Building2Icon, LogOutIcon, UserRoundIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -23,6 +23,8 @@ import { loginUrlFor } from "@/lib/auth/reasons";
 type UserMenuProps = {
   name: string;
   email: string;
+  /** Organización (tenant) de la cuenta. */
+  tenantName?: string;
 };
 
 export function initialsOf(name: string, email: string): string {
@@ -34,7 +36,7 @@ export function initialsOf(name: string, email: string): string {
   return (first + last).toUpperCase();
 }
 
-export function UserMenu({ name, email }: UserMenuProps) {
+export function UserMenu({ name, email, tenantName }: UserMenuProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const displayName = name || email;
@@ -80,6 +82,12 @@ export function UserMenu({ name, email }: UserMenuProps) {
           <span className="truncate text-xs text-muted-foreground">
             {email}
           </span>
+          {tenantName ? (
+            <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-tile-blue px-2 py-0.5 text-[0.7rem] font-semibold text-tile-blue-foreground">
+              <Building2Icon aria-hidden="true" className="size-3" />
+              {tenantName}
+            </span>
+          ) : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>

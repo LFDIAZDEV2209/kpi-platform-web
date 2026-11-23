@@ -70,6 +70,23 @@ Decisiones:
   `AlertDialog`. La navegación de salida es completa (`lib/navigation.ts`) para descartar estado.
 - Lecturas autenticadas en servidor centralizadas en `lib/api/authed.ts` (401 → login con motivo).
 
+## Multi-tenant
+
+- La cuenta pertenece a **un** tenant. El JWT trae `tid`/`tname` (o `tenantId`/`tenantName`) y `/me`
+  devuelve `tenantId`/`tenantName`; `parseAccessToken` los expone en `Session` (vacíos si aún no vienen).
+- No hay selector de tenant. El nombre se muestra en el pie del riel lateral, en la topbar, en el menú
+  de usuario, en el hero del dashboard y en "Mi perfil".
+- SaaS: el login resolverá el tenant por subdominio (`<tenant>.peoplenet…`) en el API; el frontend no
+  envía ni elige tenant. La autorización y el aislamiento de datos son responsabilidad del API.
+
+## Shell ERP
+
+- Riel navy (`bg-sidebar-surface`) colapsable a iconos; preferencia en la cookie `kpi_sidebar`
+  (`lib/ui-preferences.ts`) para renderizar sin parpadeo. Ítem activo `bg-brand-gradient` + acento amarillo.
+- Paleta de navegación (Ctrl/⌘ + K) sin backend: solo secciones permitidas.
+- `(app)/template.tsx` aplica una entrada suave por navegación; skeletons con `animate-shimmer`;
+  todo respeta `prefers-reduced-motion`.
+
 ## Render y datos
 
 - Páginas protegidas: `(app)/layout.tsx` obtiene la sesión en servidor; si no hay, redirige.

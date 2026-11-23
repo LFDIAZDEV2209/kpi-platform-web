@@ -12,6 +12,8 @@ export const apiUserSchema = z.object({
   lastName: z.string(),
   roles: z.array(z.string()).default([]),
   permissions: z.array(z.string()).default([]),
+  tenantId: z.string().optional(),
+  tenantName: z.string().optional(),
 });
 export type ApiUser = z.infer<typeof apiUserSchema>;
 
@@ -82,5 +84,7 @@ export const sessionUserSchema = z.object({
   lastName: z.string(),
   roles: z.array(z.string()),
   permissions: z.array(z.string()),
+  tenantId: z.string().optional(),
+  tenantName: z.string().optional(),
 });
 export type SessionUser = z.infer<typeof sessionUserSchema>;

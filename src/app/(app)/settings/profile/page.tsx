@@ -56,6 +56,9 @@ export default async function ProfilePage() {
             <dl className="divide-y">
               <DataRow label="Nombre">{session.name || "—"}</DataRow>
               <DataRow label="Correo">{session.email}</DataRow>
+              <DataRow label="Organización">
+                {session.tenantName || "Sin organización asignada"}
+              </DataRow>
               <DataRow label="Roles">
                 {session.roles.length ? (
                   <ul className="flex flex-wrap gap-1.5">

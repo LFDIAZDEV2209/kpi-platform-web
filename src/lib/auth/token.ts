@@ -13,6 +13,9 @@ export type Session = {
   name: string;
   roles: string[];
   permissions: string[];
+  /** Organización (tenant) a la que pertenece la cuenta. Vacío si el token aún no lo incluye. */
+  tenantId: string;
+  tenantName: string;
   /** Expiración del access token (epoch ms). */
   expiresAt: number;
 };
@@ -31,6 +34,11 @@ const claimsSchema = z.object({
   name: z.string().default(""),
   role: stringOrArray,
   perm: stringOrArray,
+  // Tenant: claim corto (`tid`/`tname`) o largo (`tenantId`/`tenantName`), según emita el API.
+  tid: z.string().optional(),
+  tname: z.string().optional(),
+  tenantId: z.string().optional(),
+  tenantName: z.string().optional(),
   exp: z.number().int().positive(),
 });
 
@@ -60,6 +68,8 @@ export function parseAccessToken(
     name: claims.data.name,
     roles: claims.data.role,
     permissions: claims.data.perm,
+    tenantId: claims.data.tid ?? claims.data.tenantId ?? "",
+    tenantName: (claims.data.tname ?? claims.data.tenantName ?? "").trim(),
     expiresAt,
   };
 }

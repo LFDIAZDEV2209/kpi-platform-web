@@ -133,6 +133,8 @@ export function toSessionUser(user: ApiUser): SessionUser {
     lastName: user.lastName,
     roles: user.roles,
     permissions: user.permissions,
+    ...(user.tenantId ? { tenantId: user.tenantId } : {}),
+    ...(user.tenantName ? { tenantName: user.tenantName } : {}),
   };
 }
 

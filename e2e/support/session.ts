@@ -11,6 +11,8 @@ type Persona = {
   name: string;
   role: string[];
   perm: string[];
+  tid?: string;
+  tname?: string;
 };
 
 export const PERSONAS = {
@@ -20,6 +22,8 @@ export const PERSONAS = {
     name: "Ana Pérez",
     role: ["Administrator"],
     perm: ["*"],
+    tid: "t-peoplenet",
+    tname: "PeopleNet",
   },
   employee: {
     sub: "u-pending",
@@ -27,6 +31,8 @@ export const PERSONAS = {
     name: "María López",
     role: ["Employee"],
     perm: ["profile.read", "profile.update"],
+    tid: "t-peoplenet",
+    tname: "PeopleNet",
   },
 } satisfies Record<string, Persona>;
 

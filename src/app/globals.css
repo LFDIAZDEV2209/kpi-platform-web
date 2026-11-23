@@ -24,6 +24,17 @@
   --color-panel-line: var(--panel-line);
   --color-panel-signal: var(--panel-signal);
   --color-success: var(--success);
+  --color-cyan: var(--cyan);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-deep: var(--sidebar-deep);
+  --color-tile-blue: var(--tile-blue);
+  --color-tile-blue-foreground: var(--tile-blue-foreground);
+  --color-tile-green: var(--tile-green);
+  --color-tile-green-foreground: var(--tile-green-foreground);
+  --color-tile-yellow: var(--tile-yellow);
+  --color-tile-yellow-foreground: var(--tile-yellow-foreground);
+  --color-tile-cyan: var(--tile-cyan);
+  --color-tile-cyan-foreground: var(--tile-cyan-foreground);
   --color-warning: var(--warning);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
@@ -123,14 +134,28 @@
   --chart-4: oklch(0.7 0.11 230);
   --chart-5: oklch(0.44 0.15 259);
 
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.32 0.06 264);
-  --sidebar-primary: oklch(0.44 0.15 259);
+  /* Sidebar ERP: navy profundo en ambos temas (identidad PeopleNet). */
+  --sidebar: oklch(0.235 0.07 264);
+  --sidebar-deep: oklch(0.17 0.055 266);
+  --sidebar-foreground: oklch(0.9 0.02 258);
+  --sidebar-muted: oklch(0.72 0.04 258);
+  --sidebar-primary: oklch(0.5 0.19 262);
   --sidebar-primary-foreground: oklch(0.99 0.003 260);
-  --sidebar-accent: oklch(0.945 0.03 258);
-  --sidebar-accent-foreground: oklch(0.36 0.14 260);
-  --sidebar-border: oklch(0.92 0.012 260);
-  --sidebar-ring: oklch(0.53 0.19 260);
+  --sidebar-accent: oklch(1 0 0 / 8%);
+  --sidebar-accent-foreground: oklch(0.99 0.003 260);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.84 0.15 86);
+  /* Segundo color del gradiente de marca (azul → cian). */
+  --cyan: oklch(0.53 0.11 222);
+  /* Tiles pastel para KPIs y accesos rápidos (fondo + icono, contraste ≥ 4.5:1). */
+  --tile-blue: oklch(0.95 0.035 258);
+  --tile-blue-foreground: oklch(0.45 0.17 260);
+  --tile-green: oklch(0.95 0.045 160);
+  --tile-green-foreground: oklch(0.45 0.11 160);
+  --tile-yellow: oklch(0.96 0.06 92);
+  --tile-yellow-foreground: oklch(0.48 0.1 70);
+  --tile-cyan: oklch(0.95 0.035 215);
+  --tile-cyan-foreground: oklch(0.46 0.1 222);
 }
 
 .dark {
@@ -178,14 +203,25 @@
   --chart-4: oklch(0.7 0.1 230);
   --chart-5: oklch(0.6 0.14 259);
 
-  --sidebar: oklch(0.205 0.05 264);
+  --sidebar: oklch(0.17 0.05 265);
+  --sidebar-deep: oklch(0.13 0.04 266);
   --sidebar-foreground: oklch(0.88 0.025 258);
-  --sidebar-primary: oklch(0.55 0.18 259);
+  --sidebar-muted: oklch(0.7 0.04 258);
+  --sidebar-primary: oklch(0.5 0.19 262);
   --sidebar-primary-foreground: oklch(0.99 0.003 260);
-  --sidebar-accent: oklch(0.3 0.075 262);
-  --sidebar-accent-foreground: oklch(0.97 0.008 260);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.74 0.13 255);
+  --sidebar-accent: oklch(1 0 0 / 7%);
+  --sidebar-accent-foreground: oklch(0.99 0.003 260);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.85 0.15 86);
+  --cyan: oklch(0.55 0.11 222);
+  --tile-blue: oklch(0.3 0.08 260);
+  --tile-blue-foreground: oklch(0.86 0.09 255);
+  --tile-green: oklch(0.3 0.06 160);
+  --tile-green-foreground: oklch(0.86 0.1 160);
+  --tile-yellow: oklch(0.32 0.06 85);
+  --tile-yellow-foreground: oklch(0.88 0.12 90);
+  --tile-cyan: oklch(0.3 0.06 220);
+  --tile-cyan-foreground: oklch(0.86 0.08 215);
 }
 
 /*
@@ -241,4 +277,92 @@
 }
 @utility animate-rise {
   animation: rise-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Sidebar navy con gradiente sutil (de arriba hacia el pie). */
+@utility bg-sidebar-surface {
+  background-color: var(--sidebar);
+  background-image: linear-gradient(
+    180deg,
+    var(--sidebar) 0%,
+    var(--sidebar-deep) 100%
+  );
+}
+
+/* Ítem activo: gradiente azul → cian de marca. Texto blanco (≥ 4.5:1 en ambos extremos). */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(
+    110deg,
+    var(--sidebar-primary),
+    var(--cyan)
+  );
+}
+
+/* Entrada de página (template de (app)): sutil, solo opacidad + 6px. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@utility animate-page {
+  animation: page-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Shimmer de skeletons (reduced motion: pulso estático, sin desplazamiento). */
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@utility animate-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in oklch, var(--muted), var(--card) 65%) 50%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* Barras decorativas del estado vacío de actividad (no representan datos). */
+@keyframes bar-breathe {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@utility animate-bar-breathe {
+  transform-origin: bottom;
+  animation: bar-breathe 2.4s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Overlay azul sobre fotografía (login/solicitud de acceso): asegura contraste AA del texto claro. */
+@utility bg-hero-overlay {
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in oklch, var(--panel-deep) 94%, transparent) 0%,
+    color-mix(in oklch, var(--panel) 82%, transparent) 42%,
+    color-mix(in oklch, var(--panel) 20%, transparent) 78%,
+    transparent 100%
+  );
+}
+@utility bg-hero-overlay-vertical {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--panel-deep) 55%, transparent) 0%,
+    color-mix(in oklch, var(--panel) 88%, transparent) 70%,
+    var(--panel) 100%
+  );
 }

@@ -50,9 +50,12 @@ export function UsersTable({
 }: UsersTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
-      <Table>
+      <Table
+        className="max-sm:table-fixed"
+        containerClassName="max-h-[min(70vh,48rem)] overflow-y-auto"
+      >
         <TableCaption className="sr-only">{caption}</TableCaption>
-        <TableHeader className="bg-muted/40 max-sm:sr-only">
+        <TableHeader className="max-sm:sr-only sm:sticky sm:top-0 sm:z-10 bg-card shadow-[0_1px_0_var(--border)] [&_tr]:bg-muted/50">
           <TableRow>
             <TableHead scope="col" className="pl-4">
               Usuario
@@ -114,7 +117,7 @@ export function UsersTable({
                     {formatDate(user.createdAt)}
                   </time>
                 </TableCell>
-                <TableCell className="pr-4 text-right">
+                <TableCell className="w-14 pr-4 text-right">
                   {canWrite ? (
                     <UserRowActions
                       user={user}

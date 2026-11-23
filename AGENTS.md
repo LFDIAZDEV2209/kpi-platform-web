@@ -117,6 +117,15 @@ Contrato completo del API: `../kpi-platform-api/docs/auth.md` (solo lectura).
   Sombras `shadow-soft` / `shadow-raised` (tintadas con navy, nunca negro).
 - Shell claro: sidebar blanca con ítem activo en pill azul; topbar blanca. Login: panel azul + card blanca.
 
+### Fotografía y shell ERP
+
+- Fotos en `public/images/people` (`login-hero.webp`, `team.jpg`, `reflection.jpg`, `wellbeing.jpg`)
+  siempre con `next/image`, `sizes` y `priority` solo sobre el pliegue; texto encima con overlay
+  (`bg-hero-overlay`) para contraste AA.
+- Sidebar navy en ambos temas; tiles pastel `bg-tile-{blue,green,yellow,cyan}` + `text-tile-*-foreground`.
+- Constantes compartidas entre server y client fuera de módulos `"use client"` (un import de servidor
+  desde un módulo cliente recibe una referencia, no el valor).
+
 ### Iconos (regla obligatoria)
 
 - **Prohibido escribir `<svg>` a mano.** Iconografía exclusivamente con `lucide-react`

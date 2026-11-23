@@ -110,11 +110,11 @@ export function ImportErrorsTable({
             className="overflow-hidden rounded-2xl border bg-card shadow-soft"
             aria-busy={query.isFetching}
           >
-            <Table>
+            <Table containerClassName="max-h-[min(60vh,32rem)] overflow-y-auto">
               <TableCaption className="sr-only">
                 Filas con error, página {data.page} de {totalPages}
               </TableCaption>
-              <TableHeader className="bg-muted/40">
+              <TableHeader className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--border)] [&_tr]:bg-muted/50">
                 <TableRow>
                   <TableHead scope="col" className="w-20 pl-4">
                     Fila
