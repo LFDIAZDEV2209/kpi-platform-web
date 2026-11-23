@@ -93,9 +93,9 @@ const CSV_MIME_TYPES = new Set([
 ]);
 export const IMPORT_COLUMNS = [
   "email",
-  "firstName",
-  "lastName",
-  "roles",
+  "first_name",
+  "last_name",
+  "role",
 ] as const;
 
 /** Validación del archivo antes de subirlo (cliente) y al recibirlo (BFF). */

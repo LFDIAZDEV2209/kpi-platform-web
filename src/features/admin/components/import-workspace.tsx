@@ -39,10 +39,10 @@ export function importPercent(
 
 const COLUMN_HELP: Record<(typeof IMPORT_COLUMNS)[number], string> = {
   email: "Correo único de la persona. Obligatorio.",
-  firstName: "Nombre. Obligatorio.",
-  lastName: "Apellido. Obligatorio.",
-  roles:
-    "Uno o varios roles separados por punto y coma (;). Ej.: Employee;Manager",
+  first_name: "Nombre. Obligatorio.",
+  last_name: "Apellido. Obligatorio.",
+  role:
+    "Un rol por fila: Employee, Manager o Administrator. Si se omite, se asigna Employee.",
 };
 
 /**
