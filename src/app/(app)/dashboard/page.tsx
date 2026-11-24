@@ -1,6 +1,8 @@
 import {
   ArrowRightIcon,
+  ArrowUpRightIcon,
   CalendarClockIcon,
+  CalendarDaysIcon,
   FileTextIcon,
   FileUpIcon,
   GaugeIcon,
@@ -160,14 +162,20 @@ export default async function DashboardPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-32 left-[-10%] -z-10 h-40 w-[70%] rounded-[100%] border-t-[3px] border-highlight"
         />
-        <div className="flex max-w-xl flex-col gap-4 px-6 pt-9 pb-12 sm:px-10 sm:pt-12 sm:pb-16 md:max-w-[min(36rem,46%)]">
-          <span className="w-fit rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-highlight-foreground first-letter:uppercase">
-            {period}
-            {session.tenantName ? ` · ${session.tenantName}` : null}
-          </span>
+        <div className="flex max-w-xl flex-col gap-4 px-6 pt-9 pb-12 sm:px-10 sm:pt-12 sm:pb-14 md:max-w-[min(36rem,46%)]">
+          <p className="flex items-center gap-2 text-sm font-medium text-panel-muted">
+            <CalendarDaysIcon
+              aria-hidden="true"
+              className="size-4 text-highlight"
+            />
+            <span className="first-letter:uppercase">
+              {period}
+              {session.tenantName ? `, ${session.tenantName}` : null}
+            </span>
+          </p>
           <h1
             id="welcome-title"
-            className="text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-[2.75rem]"
+            className="text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-[2.75rem]"
           >
             Hola, {firstName}
           </h1>
@@ -179,15 +187,57 @@ export default async function DashboardPage() {
             <Button
               asChild
               size="lg"
-              className="h-11 rounded-xl bg-panel-foreground px-5 text-brand shadow-none hover:bg-panel-foreground/90 dark:text-panel-deep"
+              className="group/cta h-11 rounded-xl bg-panel-foreground px-5 text-brand shadow-none hover:bg-panel-foreground/90 dark:text-panel-deep"
             >
               <Link href="/settings/profile">
                 Revisar mi perfil
-                <ArrowRightIcon aria-hidden="true" data-icon="inline-end" />
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  data-icon="inline-end"
+                  className="transition-transform duration-200 ease-out group-hover/cta:translate-x-0.5"
+                />
               </Link>
             </Button>
           </div>
         </div>
+      </section>
+
+      <section
+        aria-labelledby="quick-actions-title"
+        className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-soft sm:px-5"
+      >
+        <h2
+          id="quick-actions-title"
+          className="text-sm font-semibold text-brand"
+        >
+          Accesos rápidos
+        </h2>
+        <ul className="flex flex-wrap gap-2">
+          {actions.map(({ href, label, hint, icon: Icon, tone }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                title={hint}
+                className="group flex h-11 items-center gap-2.5 rounded-xl border bg-background/60 pr-3 pl-1.5 text-sm font-medium outline-none transition-[background-color,border-color,box-shadow] duration-200 ease-out hover:border-primary/35 hover:bg-accent/60 hover:shadow-soft focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-lg",
+                    TILE[tone],
+                  )}
+                >
+                  <Icon className="size-4" strokeWidth={1.85} />
+                </span>
+                {label}
+                <ArrowUpRightIcon
+                  aria-hidden="true"
+                  className="size-3.5 text-muted-foreground transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="kpis-heading" className="flex flex-col gap-4">
@@ -209,51 +259,7 @@ export default async function DashboardPage() {
         </ul>
       </section>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <ActivityPanel />
-
-        <section
-          aria-labelledby="quick-actions-title"
-          className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-soft sm:p-6"
-        >
-          <h2
-            id="quick-actions-title"
-            className="text-lg font-semibold tracking-tight"
-          >
-            Accesos rápidos
-          </h2>
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            {actions.map(({ href, label, hint, icon: Icon, tone }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="group flex items-center gap-3 rounded-xl p-2.5 outline-none transition-colors hover:bg-muted/70 focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 motion-reduce:group-hover:scale-100",
-                      TILE[tone],
-                    )}
-                  >
-                    <Icon className="size-[1.1rem]" strokeWidth={1.75} />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-sm font-semibold">{label}</span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {hint}
-                    </span>
-                  </span>
-                  <ArrowRightIcon
-                    aria-hidden="true"
-                    className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <ActivityPanel />
     </div>
   );
 }

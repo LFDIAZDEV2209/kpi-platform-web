@@ -15,15 +15,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Stack (nov 2026)
 
-| Área | Tecnología |
-|---|---|
-| Framework | Next.js 16.4 (App Router, Turbopack, React Compiler) |
-| UI | React 19.3, TypeScript 5 estricto, Tailwind CSS v4, shadcn/ui (Radix) |
-| Estado servidor | TanStack Query v5 (solo cliente); Server Components para lectura inicial |
-| Formularios | react-hook-form + Zod |
-| Auth | BFF propio con Route Handlers + cookies HttpOnly (`jose` para verificar JWT) |
-| Tests | Vitest + Testing Library (unit) · Playwright (e2e) |
-| Calidad | ESLint 9 flat config, Prettier, `tsc --noEmit` |
+| Área            | Tecnología                                                                   |
+| --------------- | ---------------------------------------------------------------------------- |
+| Framework       | Next.js 16.4 (App Router, Turbopack, React Compiler)                         |
+| UI              | React 19.3, TypeScript 5 estricto, Tailwind CSS v4, shadcn/ui (Radix)        |
+| Estado servidor | TanStack Query v5 (solo cliente); Server Components para lectura inicial     |
+| Formularios     | react-hook-form + Zod                                                        |
+| Auth            | BFF propio con Route Handlers + cookies HttpOnly (`jose` para verificar JWT) |
+| Tests           | Vitest + Testing Library (unit) · Playwright (e2e)                           |
+| Calidad         | ESLint 9 flat config, Prettier, `tsc --noEmit`                               |
 
 ## Reglas de Next.js 16 (críticas)
 
@@ -69,6 +69,7 @@ Alias: `@/*` → `src/*`. Imports absolutos siempre que crucen carpetas.
 El backend está en `http://localhost:8080` (`API_URL`). El navegador **nunca** ve tokens.
 
 Endpoints BFF (Route Handlers, same-origin):
+
 - `POST /api/auth/login` `{ email, password }` → llama `POST {API}/api/v1/auth/login`, guarda cookies y devuelve el usuario.
 - `POST /api/auth/access-requests` (anónimo), `/forgot-password`, `/reset-password` → proxies finos.
 - **No hay autoregistro** (ERP): no crear flujos de alta por el propio usuario.
@@ -77,11 +78,13 @@ Endpoints BFF (Route Handlers, same-origin):
 - `GET /api/auth/session` → usuario actual desde `/me` (o `null`).
 
 Cookies (HttpOnly, `SameSite=Lax`, `Secure` en prod, `Path=/`):
+
 - `kpi_at` access token (15 min, JWT)
 - `kpi_rt` refresh token (7 días, rotativo)
-Nunca `localStorage`, nunca `document.cookie` para tokens, nunca exponer el refresh al cliente.
+  Nunca `localStorage`, nunca `document.cookie` para tokens, nunca exponer el refresh al cliente.
 
 Reglas:
+
 - `proxy.ts` protege `(app)/*`: sin `kpi_at` ni `kpi_rt` → redirect a `/login?next=...`.
 - Si `kpi_at` expiró y hay `kpi_rt`, `proxy.ts` renueva contra el backend y reescribe cookies en la respuesta.
 - Fallo de refresh → limpiar cookies y redirigir a `/login`.
@@ -123,7 +126,13 @@ Contrato completo del API: `../kpi-platform-api/docs/auth.md` (solo lectura).
 - Fotos en `public/images/people` (`login-hero.webp`, `team.jpg`, `reflection.jpg`, `wellbeing.jpg`)
   siempre con `next/image`, `sizes` y `priority` solo sobre el pliegue; texto encima con overlay
   (`bg-hero-overlay`) para contraste AA.
-- Sidebar navy en ambos temas; tiles pastel `bg-tile-{blue,green,yellow,cyan}` + `text-tile-*-foreground`.
+- Sidebar (PN-15): blanco con borde sutil en claro y navy elevado en oscuro (tokens `--sidebar-*`).
+  Expandido: Dashboard + grupos desplegables (`aria-expanded`, se abre el de la ruta activa). Compacto:
+  riel de iconos con tooltip y menú anclado por grupo (Radix DropdownMenu). Móvil: drawer (Radix Sheet).
+  Estructura y permisos en `components/layout/nav-items.ts` (`navGroupsFor`).
+- Cursores: `globals.css` da `pointer` a toda acción habilitada y `not-allowed` a deshabilitadas; los
+  campos de texto conservan su cursor. No reintroducir `cursor-default` en componentes interactivos.
+- Tiles pastel `bg-tile-{blue,green,yellow,cyan}` + `text-tile-*-foreground`.
 - Constantes compartidas entre server y client fuera de módulos `"use client"` (un import de servidor
   desde un módulo cliente recibe una referencia, no el valor).
 

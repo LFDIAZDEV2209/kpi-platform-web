@@ -43,20 +43,18 @@ const DEFAULT_HERO: Hero = {
   position: "object-[78%_center]",
 };
 
-function Claim({ className }: { className?: string }) {
-  return (
-    <p className={className}>
-      Tus metas.
-      <br />
-      Todo <span className="text-highlight">más claro.</span>
-    </p>
-  );
+/**
+ * Mensaje de apoyo del acceso. Distinto del claim de la portada (PN-15) para no repetirlo: aquí
+ * el usuario ya decidió entrar; el texto solo orienta.
+ */
+function Support({ className }: { className?: string }) {
+  return <p className={className}>Tu espacio de desempeño en PeopleNet.</p>;
 }
 
 /**
  * Layout de autenticación PeopleNet.
- * Desktop: fotografía con overlay azul degradado (claim y propuestas de valor) y formulario en
- * card blanca. Móvil: foto recortada con overlay vertical, marca y claim; la card sube encima.
+ * Desktop: fotografía con overlay azul degradado (apoyo breve y propuestas de valor) y formulario
+ * en card blanca. Móvil: banda corta con foto y marca; el formulario es la primera tarea visible.
  */
 export default async function AuthLayout({
   children,
@@ -98,14 +96,14 @@ export default async function AuthLayout({
           </Link>
 
           <div className="flex max-w-md flex-col gap-9 pt-4 xl:pt-10">
-            <div className="flex flex-col gap-5">
-              <span className="w-fit rounded-full bg-highlight px-3 py-1 text-xs font-semibold text-highlight-foreground">
-                ERP de talento · Gestión del desempeño
-              </span>
-              <Claim className="text-[2.75rem] leading-[1.04] font-semibold tracking-[-0.04em] text-balance xl:text-[3.4rem]" />
+            <div className="flex flex-col gap-4">
+              <span
+                aria-hidden="true"
+                className="h-1 w-10 rounded-full bg-highlight"
+              />
+              <Support className="text-[2.4rem] leading-[1.06] font-semibold tracking-[-0.035em] text-balance xl:text-[2.9rem]" />
               <p className="max-w-sm text-base text-panel-foreground/85">
-                Indicadores, avance y evaluaciones de tu organización, con
-                criterios compartidos.
+                Indicadores, avance y evaluaciones con criterios compartidos.
               </p>
             </div>
 
@@ -131,11 +129,7 @@ export default async function AuthLayout({
             </ul>
           </div>
 
-          <div className="mt-auto flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="h-1 w-10 rounded-full bg-highlight"
-            />
+          <div className="mt-auto">
             <p className="text-xs text-panel-foreground/80">
               © PeopleNet. Uso interno.
             </p>
@@ -145,7 +139,7 @@ export default async function AuthLayout({
 
       <div className="flex min-h-dvh flex-col">
         {/* Banda móvil con fotografía */}
-        <div className="relative overflow-hidden bg-panel px-5 pt-5 pb-16 text-panel-foreground sm:px-8 lg:hidden">
+        <div className="relative overflow-hidden bg-panel px-4 pt-4 pb-14 text-panel-foreground sm:px-8 sm:pb-16 lg:hidden">
           <Image
             src={hero.src}
             alt=""
@@ -167,7 +161,7 @@ export default async function AuthLayout({
             </Link>
             <ThemeToggle className="text-panel-foreground hover:bg-panel-foreground/10 hover:text-panel-foreground" />
           </div>
-          <Claim className="relative z-10 mt-16 text-[2rem] leading-[1.06] font-semibold tracking-[-0.035em] sm:mt-24" />
+          <Support className="relative z-10 mt-7 max-w-xs text-xl leading-snug font-semibold tracking-[-0.02em] sm:mt-12 sm:text-2xl" />
         </div>
 
         <header className="hidden justify-end px-8 pt-6 lg:flex">

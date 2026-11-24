@@ -1,5 +1,8 @@
 import {
+  ChartNoAxesColumnIcon,
+  CircleUserRoundIcon,
   ClipboardCheckIcon,
+  ShieldCheckIcon,
   FileTextIcon,
   FileUpIcon,
   InboxIcon,
@@ -20,13 +23,22 @@ export type NavItem = {
   icon: LucideIcon;
 } & ({ href: string; disabled?: false } | { href?: undefined; disabled: true });
 
-export const PRIMARY_NAV: readonly NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
+/** Destino principal fuera de grupos (primer ítem del riel y de la vista expandida). */
+export const HOME_NAV = {
+  label: "Dashboard",
+  href: "/dashboard",
+  icon: LayoutDashboardIcon,
+} as const satisfies NavItem;
+
+/** Módulos anunciados que aún no tienen ruta. */
+const UPCOMING_NAV: readonly NavItem[] = [
   { label: "Indicadores", icon: TargetIcon, disabled: true },
   { label: "Equipos", icon: UsersIcon, disabled: true },
   { label: "Evaluaciones", icon: ClipboardCheckIcon, disabled: true },
   { label: "Reportes", icon: FileTextIcon, disabled: true },
 ];
+
+export const PRIMARY_NAV: readonly NavItem[] = [HOME_NAV, ...UPCOMING_NAV];
 
 export const ACCOUNT_NAV: readonly NavItem[] = [
   { label: "Mi perfil", href: "/settings/profile", icon: UserRoundIcon },
@@ -69,6 +81,46 @@ const ADMIN_NAV: readonly AdminNavItem[] = [
 /** Ítems de administración visibles según permisos. Vacío = el grupo no se muestra. */
 export function adminNavFor(capabilities: AdminCapabilities): NavItem[] {
   return ADMIN_NAV.filter((item) => capabilities[item.requires]);
+}
+
+export type NavGroup = {
+  id: "performance" | "admin" | "account";
+  label: string;
+  icon: LucideIcon;
+  items: readonly NavItem[];
+  /** Abierto al montar (además, siempre se abre el grupo que contiene la ruta activa). */
+  defaultOpen: boolean;
+};
+
+/**
+ * Estructura del sidebar (PN-15): Dashboard suelto + grupos desplegables. Los grupos sin ítems
+ * autorizados no se renderizan; "Desempeño" agrupa los módulos aún no disponibles.
+ */
+export function navGroupsFor(capabilities: AdminCapabilities): NavGroup[] {
+  const groups: NavGroup[] = [
+    {
+      id: "performance",
+      label: "Desempeño",
+      icon: ChartNoAxesColumnIcon,
+      items: UPCOMING_NAV,
+      defaultOpen: false,
+    },
+    {
+      id: "admin",
+      label: "Administración",
+      icon: ShieldCheckIcon,
+      items: adminNavFor(capabilities),
+      defaultOpen: true,
+    },
+    {
+      id: "account",
+      label: "Cuenta",
+      icon: CircleUserRoundIcon,
+      items: ACCOUNT_NAV,
+      defaultOpen: false,
+    },
+  ];
+  return groups.filter((group) => group.items.length > 0);
 }
 
 /**

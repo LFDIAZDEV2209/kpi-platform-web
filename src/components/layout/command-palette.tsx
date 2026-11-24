@@ -124,15 +124,16 @@ export function CommandPalette({
         type="button"
         variant="outline"
         onClick={() => setOpen(true)}
-        aria-label="Buscar sección (Ctrl+K)"
+        aria-label="Buscar sección"
         aria-keyshortcuts="Control+K Meta+K"
         className="h-10 gap-2 rounded-xl bg-card/70 px-3 text-muted-foreground max-md:w-10 max-md:px-0 md:w-56 md:justify-start"
       >
         <SearchIcon aria-hidden="true" />
-        <span className="hidden flex-1 text-left md:inline">Buscar…</span>
-        <kbd className="hidden rounded-md border bg-muted px-1.5 py-0.5 font-sans text-[0.7rem] font-medium md:inline">
-          Ctrl K
-        </kbd>
+        <span className="hidden flex-1 text-left md:inline">Buscar</span>
+        <kbd
+          aria-hidden="true"
+          className="hidden rounded-md border bg-muted px-1.5 py-0.5 font-sans text-[0.7rem] font-medium before:content-['Ctrl_K'] md:inline"
+        />
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>

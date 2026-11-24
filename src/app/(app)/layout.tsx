@@ -20,7 +20,7 @@ import { adminCapabilities } from "@/lib/auth/permissions";
 import { requireSession } from "@/lib/auth/session";
 
 /**
- * Shell ERP autenticado: riel navy colapsable (desktop) / sheet (móvil), topbar traslúcida con
+ * Shell ERP autenticado: sidebar blanco con grupos o riel compacto (desktop) / drawer (móvil), topbar traslúcida con
  * breadcrumb, organización, búsqueda de secciones, tema y menú de usuario.
  * `proxy.ts` ya filtra sin sesión; aquí se vuelve a exigir (defensa en profundidad).
  */

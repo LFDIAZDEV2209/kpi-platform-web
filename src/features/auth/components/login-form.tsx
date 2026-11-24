@@ -95,7 +95,7 @@ export function LoginForm({ next }: LoginFormProps) {
           labelAction={
             <Link
               href="/forgot-password"
-              className="rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="rounded-sm text-sm font-medium text-brand underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               ¿Olvidaste tu contraseña?
             </Link>
@@ -126,7 +126,7 @@ export function LoginForm({ next }: LoginFormProps) {
           ¿No tienes acceso?{" "}
           <Link
             href="/request-access"
-            className="rounded-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-sm font-semibold text-brand underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Solicita acceso
           </Link>

@@ -134,17 +134,20 @@
   --chart-4: oklch(0.7 0.11 230);
   --chart-5: oklch(0.44 0.15 259);
 
-  /* Sidebar ERP: navy profundo en ambos temas (identidad PeopleNet). */
-  --sidebar: oklch(0.235 0.07 264);
-  --sidebar-deep: oklch(0.17 0.055 266);
-  --sidebar-foreground: oklch(0.9 0.02 258);
-  --sidebar-muted: oklch(0.72 0.04 258);
-  --sidebar-primary: oklch(0.5 0.19 262);
+  /*
+   * Sidebar (PN-15): superficie blanca con borde sutil en claro; texto navy atenuado (≥ 7:1),
+   * secundario ≥ 4.5:1, ítem activo en pill azul PeopleNet. Foco azul de acción (≥ 3:1 sobre blanco).
+   */
+  --sidebar: oklch(1 0 0);
+  --sidebar-deep: oklch(0.985 0.004 260);
+  --sidebar-foreground: oklch(0.36 0.05 262);
+  --sidebar-muted: oklch(0.52 0.035 262);
+  --sidebar-primary: oklch(0.44 0.15 259);
   --sidebar-primary-foreground: oklch(0.99 0.003 260);
-  --sidebar-accent: oklch(1 0 0 / 8%);
-  --sidebar-accent-foreground: oklch(0.99 0.003 260);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.84 0.15 86);
+  --sidebar-accent: oklch(0.96 0.014 258);
+  --sidebar-accent-foreground: oklch(0.25 0.075 264);
+  --sidebar-border: oklch(0.92 0.012 260);
+  --sidebar-ring: oklch(0.53 0.19 260);
   /* Segundo color del gradiente de marca (azul → cian). */
   --cyan: oklch(0.53 0.11 222);
   /* Tiles pastel para KPIs y accesos rápidos (fondo + icono, contraste ≥ 4.5:1). */
@@ -203,16 +206,17 @@
   --chart-4: oklch(0.7 0.1 230);
   --chart-5: oklch(0.6 0.14 259);
 
-  --sidebar: oklch(0.17 0.05 265);
-  --sidebar-deep: oklch(0.13 0.04 266);
-  --sidebar-foreground: oklch(0.88 0.025 258);
-  --sidebar-muted: oklch(0.7 0.04 258);
+  /* Oscuro: superficie navy elevada sobre el fondo, texto claro de alto contraste. */
+  --sidebar: oklch(0.205 0.05 264);
+  --sidebar-deep: oklch(0.18 0.045 264);
+  --sidebar-foreground: oklch(0.9 0.02 258);
+  --sidebar-muted: oklch(0.74 0.035 258);
   --sidebar-primary: oklch(0.5 0.19 262);
   --sidebar-primary-foreground: oklch(0.99 0.003 260);
   --sidebar-accent: oklch(1 0 0 / 7%);
   --sidebar-accent-foreground: oklch(0.99 0.003 260);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.85 0.15 86);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.74 0.13 255);
   --cyan: oklch(0.55 0.11 222);
   --tile-blue: oklch(0.3 0.08 260);
   --tile-blue-foreground: oklch(0.86 0.09 255);
@@ -257,6 +261,54 @@
   h3 {
     text-wrap: balance;
   }
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+  /*
+   * Cursores (PN-15): el preflight de Tailwind v4 deja `cursor: default` en botones. Toda acción
+   * habilitada muestra puntero; los campos de texto conservan el cursor de texto del navegador y
+   * los controles deshabilitados muestran `not-allowed`. Especificidad cero (`:where`) para que
+   * una utilidad `cursor-*` explícita siga mandando.
+   */
+  :where(
+    button,
+    a[href],
+    summary,
+    select,
+    [role="button"],
+    [role="link"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="tab"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    input:is(
+      [type="checkbox"],
+      [type="radio"],
+      [type="file"],
+      [type="submit"],
+      [type="button"],
+      [type="reset"]
+    ),
+    label:has(> input:is([type="checkbox"], [type="radio"]))
+  ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
+  :where(
+    button,
+    select,
+    input,
+    textarea,
+    [role="button"],
+    [role="menuitem"],
+    [role="option"],
+    [role="tab"]
+  ):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -279,17 +331,55 @@
   animation: rise-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Sidebar navy con gradiente sutil (de arriba hacia el pie). */
-@utility bg-sidebar-surface {
-  background-color: var(--sidebar);
-  background-image: linear-gradient(
-    180deg,
-    var(--sidebar) 0%,
-    var(--sidebar-deep) 100%
-  );
+/*
+ * Revelado de la fotografía de portada: recorte que se abre desde abajo + leve escala.
+ * Opt-in con `no-preference`: con movimiento reducido la imagen está visible desde el inicio.
+ */
+@keyframes unveil {
+  from {
+    opacity: 0;
+    clip-path: inset(12% 0 0 0 round 1.75rem);
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 1.75rem);
+    scale: 1;
+  }
+}
+@utility animate-unveil {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: unveil 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  }
 }
 
-/* Ítem activo: gradiente azul → cian de marca. Texto blanco (≥ 4.5:1 en ambos extremos). */
+/* Sidebar: superficie plana (blanca en claro, navy elevado en oscuro). */
+@utility bg-sidebar-surface {
+  background-color: var(--sidebar);
+}
+
+/*
+ * Grupo desplegable del sidebar: anima la altura con `grid-template-rows` (0fr → 1fr) sin medir
+ * en JS. Con movimiento reducido el cambio es inmediato (regla global de duración).
+ */
+@utility nav-collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms ease-out;
+  &[data-state="open"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* Ítem activo: gradiente azul profundo → cian de marca. Texto blanco (≥ 4.5:1 en ambos extremos). */
 @utility bg-brand-gradient {
   background-image: linear-gradient(
     110deg,

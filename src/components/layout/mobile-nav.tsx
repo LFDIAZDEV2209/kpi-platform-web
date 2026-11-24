@@ -60,12 +60,12 @@ export function MobileNav({
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="bg-sidebar-surface w-76 max-w-[85vw] gap-0 border-sidebar-border p-0 text-sidebar-foreground [&_[data-slot=sheet-close]]:text-sidebar-foreground"
+        className="bg-sidebar-surface w-76 max-w-[85vw] gap-0 border-sidebar-border p-0 text-sidebar-foreground [&_[data-slot=sheet-close]]:top-[1.125rem] [&_[data-slot=sheet-close]]:text-sidebar-foreground"
       >
-        <SheetHeader className="px-5 py-5">
+        <SheetHeader className="flex h-16 justify-center border-b border-sidebar-border px-5 py-0">
           <SheetTitle asChild>
             <div>
-              <BrandMark tone="inverse" />
+              <BrandMark />
             </div>
           </SheetTitle>
           <SheetDescription className="sr-only">
@@ -73,7 +73,7 @@ export function MobileNav({
           </SheetDescription>
         </SheetHeader>
         <SidebarExpanded>
-          <div className="flex-1 overflow-y-auto px-4 pb-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
             <AppNav
               capabilities={capabilities}
               badges={badges}

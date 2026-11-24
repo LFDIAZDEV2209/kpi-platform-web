@@ -64,10 +64,15 @@ export function UserMenu({ name, email, tenantName }: UserMenuProps) {
           className="h-11 gap-2.5 rounded-xl px-1.5 md:pr-3"
           aria-label={`Menú de usuario: ${displayName}`}
         >
-          <Avatar size="lg" className="rounded-[10px] after:rounded-[10px]">
-            <AvatarFallback className="rounded-[10px] bg-brand text-xs font-semibold text-brand-foreground">
-              {initialsOf(name, email)}
-            </AvatarFallback>
+          <Avatar
+            aria-hidden="true"
+            size="lg"
+            className="rounded-[10px] after:rounded-[10px]"
+          >
+            <AvatarFallback
+              data-initials={initialsOf(name, email)}
+              className="rounded-[10px] bg-brand text-xs font-semibold text-brand-foreground before:content-[attr(data-initials)]"
+            />
           </Avatar>
           <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
             {displayName}

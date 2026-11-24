@@ -62,7 +62,7 @@ export function UserTenantCard({
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-sidebar-accent p-3 ring-1 ring-sidebar-border">
+    <div className="flex items-center gap-3 rounded-xl bg-sidebar-accent p-3">
       {avatar}
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-semibold text-sidebar-accent-foreground">
@@ -81,8 +81,9 @@ export function UserTenantCard({
 }
 
 /**
- * Riel lateral ERP (desktop): navy con gradiente, colapsable a iconos (preferencia persistida),
- * ítem activo con gradiente azul → cian y acento amarillo, usuario/tenant al pie.
+ * Sidebar ERP (desktop, PN-15): blanco con borde sutil en claro y navy elevado en oscuro.
+ * Expandido muestra grupos desplegables; compacto, un riel de iconos con menús anclados.
+ * La preferencia se persiste; el control de colapso conserva su lugar al pie.
  */
 export function Sidebar({
   capabilities,
@@ -100,27 +101,27 @@ export function Sidebar({
       aria-label="Barra lateral"
       data-collapsed={collapsed}
       className={cn(
-        "bg-sidebar-surface fixed inset-y-0 left-0 z-40 hidden flex-col text-sidebar-foreground transition-[width] duration-300 ease-out lg:flex",
+        "bg-sidebar-surface fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-sidebar-border text-sidebar-foreground transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:flex",
         collapsed ? "w-20" : "w-68",
       )}
     >
       <div
         className={cn(
-          "flex h-18 shrink-0 items-center gap-2",
+          "flex h-18 shrink-0 items-center gap-2 border-b border-sidebar-border",
           collapsed ? "justify-center px-3" : "px-5",
         )}
       >
         <Link
           href="/dashboard"
-          className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar"
         >
-          <BrandMark tone="inverse" compact={collapsed} />
+          <BrandMark compact={collapsed} />
         </Link>
       </div>
 
       <div
         className={cn(
-          "flex-1 overflow-x-hidden overflow-y-auto pt-2 pb-4",
+          "flex-1 overflow-x-hidden overflow-y-auto py-4",
           collapsed ? "px-3" : "px-4",
         )}
       >
@@ -172,7 +173,7 @@ export function ShellContent({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "flex min-h-dvh flex-col transition-[padding] duration-300 ease-out",
+        "flex min-h-dvh flex-col transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
         collapsed ? "lg:pl-20" : "lg:pl-68",
       )}
     >
